@@ -5,7 +5,8 @@
     .fingerprint = 0x33482c98c60d29ba,
     .dependencies = .{
         .bolt = .{
-            .path = "../bolt",
+            .url = "git+https://github.com/dbrrt/bolt.git#bd88010ee1f150a12ed14d146c852da428de9ef5",
+            .hash = "bolt-0.0.3-l9dcszBEDADN5q1nISSKMS50ZhlXZkx6o4nbC69DjreO",
         },
     },
     .paths = .{

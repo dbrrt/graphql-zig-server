@@ -23,7 +23,7 @@ curl -sS http://127.0.0.1:8090/graphql \
 
 ## Build from source
 
-Zig 0.16.0. Bolt is a path dependency at `../bolt`. Clone [bolt](https://github.com/dbrrt/bolt) (`git@github.com:dbrrt/bolt.git`) beside this repository.
+Zig 0.16.0. `zig build` fetches [bolt](https://github.com/dbrrt/bolt) (`git@github.com:dbrrt/bolt.git`).
 
 ```bash
 zig build run
