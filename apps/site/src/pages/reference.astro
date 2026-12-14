@@ -5,7 +5,7 @@ import Base from "../layouts/Base.astro";
 
 <Base
   title="Reference — graphql-server"
-  description="query, operationName, variables, and the Query fields hello, book, and books."
+  description="query, operationName, variables, and the fields on Query, Mutation, and Subscription."
   mainClass="wrap guide"
 >
   <DocsNav page="reference" />
@@ -22,7 +22,13 @@ import Base from "../layouts/Base.astro";
     <h2 id="query">Query</h2>
     <p><code>Query</code> serves <code>hello</code>, <code>book(id:)</code>, and <code>books</code>.</p>
 
+    <h2 id="mutation">Mutation</h2>
+    <p><code>Mutation</code> serves <code>addBook(title:, author:)</code>, which stores the book and returns it.</p>
+
+    <h2 id="subscription">Subscription</h2>
+    <p><code>Subscription</code> serves <code>book(id:)</code> and returns that book once. The request must select one root field.</p>
+
     <h2 id="limit">Limit</h2>
-    <p>A response larger than 256 KiB is rejected.</p>
+    <p>A response can be larger than 256 KiB.</p>
   </article>
 </Base>

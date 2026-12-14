@@ -1,4 +1,4 @@
-export const product = "A GraphQL server on bolt.";
+export const product = "A GraphQL server on bolt for Zig.";
 
 /** Absolute public URL for this page, without a query string or hash. */
 export function absolutePage(site: URL, pathname: string): string {

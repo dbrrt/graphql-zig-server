@@ -6,7 +6,7 @@ import Base from "../layouts/Base.astro";
 import art from "../lib/art.json";
 import { highlight } from "../lib/highlight";
 import { logos, type Logo } from "../lib/logos";
-import { helloBody, helloCurl, runCommand } from "../lib/samples";
+import { fetchCommand, helloBody, helloCurl } from "../lib/samples";
 import { url } from "../lib/url";
 
 const oneRows: { name: string; logo: Logo; times: string[] }[] = [
@@ -51,8 +51,8 @@ const highlights = [
 ---
 
 <Base
-  title="graphql-server — a GraphQL server on bolt"
-  description="Serve POST and GET /graphql on 127.0.0.1:8090."
+  title="graphql-server — a GraphQL server on bolt for Zig"
+  description="Serve POST and GET /graphql on 127.0.0.1:8090. Query serves hello, book, and books. Mutation serves addBook. Subscription serves book once."
   mainClass="landing"
 >
   <Fragment slot="head">
@@ -61,8 +61,8 @@ const highlights = [
   <section class="hero">
     <BrushArt name="hero" class="hero-art" box={hero.box} layers={hero.layers} />
     <div class="wrap">
-      <h1>A GraphQL server on bolt.</h1>
-      <p class="lede">Serve POST and GET /graphql on 127.0.0.1:8090.</p>
+      <h1>A GraphQL server on bolt <span class="h1-for">for <span class="zig-name"><img class="zig-logo zig-logo-light" src={url("zig-light.svg")} alt="" width="301" height="140" /><img class="zig-logo zig-logo-dark" src={url("zig-dark.svg")} alt="" width="301" height="140" /><span class="sr-only">Zig</span></span>.</span></h1>
+      <p class="lede">Serve POST and GET /graphql on 127.0.0.1:8090. Send query, and optional operationName and variables, as application/json or in the query string. Query serves hello, book(id:), and books. Mutation serves addBook(title:, author:), which stores the book. Subscription serves book(id:) once. The response is application/graphql-response+json.</p>
       <div class="actions">
         <a class="button" href="https://github.com/dbrrt/graphql-zig-server">View on GitHub</a>
         <a class="button button-quiet" href={url("docs/")}>Read the guide</a>
@@ -109,8 +109,8 @@ const highlights = [
       <div class="install-block">
         <h2 class="install-title">Install</h2>
         <div class="terminal">
-          <code set:html={highlight(runCommand, "shell")} />
-          <button class="copy" type="button" data-copy={runCommand}>Copy</button>
+          <code set:html={highlight(fetchCommand, "shell")} />
+          <button class="copy" type="button" data-copy={fetchCommand}>Copy</button>
         </div>
       </div>
     </div>
@@ -145,7 +145,7 @@ const highlights = [
           <li>
             <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h8M8 12h8M8 16h5" /><rect x="4" y="4" width="16" height="16" rx="2" /></svg>
             <strong>hello, book, and books</strong>
-            <span>Query serves hello, book(id:), and books.</span>
+            <span>Query serves hello, book(id:), and books. Mutation serves addBook(title:, author:), which stores the book. Subscription serves book(id:) once.</span>
             <a class="matrix-start" href={url("docs/#queries")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
           </li>
           <li>
@@ -156,8 +156,8 @@ const highlights = [
           </li>
           <li>
             <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v10H4z" /><path d="M8 12h8" /></svg>
-            <strong>256 KiB</strong>
-            <span>A response larger than 256 KiB is rejected.</span>
+            <strong>Response size</strong>
+            <span>A response can be larger than 256 KiB.</span>
             <a class="matrix-start" href={url("docs/#limits")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
           </li>
         </ul>

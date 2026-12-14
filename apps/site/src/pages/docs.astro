@@ -3,12 +3,12 @@ import CodeBlock from "../components/CodeBlock.astro";
 import DocsNav from "../components/DocsNav.astro";
 import Base from "../layouts/Base.astro";
 import { highlight } from "../lib/highlight";
-import { bindCommand, bookBody, bookCurl, helloBody, helloCurl, queryFields, runCommand } from "../lib/samples";
+import { bindCommand, bookBody, bookCurl, fetchCommand, helloBody, helloCurl, queryFields, runCommand } from "../lib/samples";
 ---
 
 <Base
   title="Guide — graphql-server"
-  description="Build graphql-server and serve POST and GET /graphql."
+  description="Fetch graphql-server and serve POST and GET /graphql."
   mainClass="wrap guide"
 >
   <DocsNav page="guide" />
@@ -17,8 +17,11 @@ import { bindCommand, bookBody, bookCurl, helloBody, helloCurl, queryFields, run
     <h1 class="sr-only">Guide</h1>
 
     <h2 id="install">Install</h2>
+    <h3 id="fetch">Fetch</h3>
+    <CodeBlock label="Shell" copy={fetchCommand} code={highlight(fetchCommand, "shell")} />
+    <p>Zig 0.16.0. <code>zig fetch --save</code> adds graphql-server from the repository.</p>
     <h3 id="requirements">Requirements</h3>
-    <p>Zig 0.16.0. <code>zig build</code> fetches <a href="https://github.com/dbrrt/bolt">bolt</a>.</p>
+    <p>A checkout uses Zig 0.16.0. <code>zig build</code> fetches <a href="https://github.com/dbrrt/bolt">bolt</a>.</p>
     <h3 id="run">Run</h3>
     <CodeBlock label="Shell" copy={runCommand} code={highlight(runCommand, "shell")} />
     <p><code>zig build run</code> serves POST and GET /graphql. The default is 127.0.0.1:8090.</p>
@@ -35,7 +38,7 @@ import { bindCommand, bookBody, bookCurl, helloBody, helloCurl, queryFields, run
     </table>
 
     <h2 id="queries">Queries</h2>
-    <p>POST /graphql takes application/json with query, and optional operationName and variables. GET /graphql?query= takes the same fields in the query string. The response media type is application/graphql-response+json.</p>
+    <p>POST /graphql takes application/json with query, and optional operationName and variables. GET /graphql?query= takes the same fields in the query string. The response media type is application/graphql-response+json. A mutation stores a book with addBook(title:, author:). A subscription reads book(id:) once.</p>
     <CodeBlock label="Shell" copy={helloCurl} code={highlight(helloCurl, "shell")} />
     <CodeBlock label="Response" copy={helloBody} code={highlight(helloBody, "shell")} />
     <CodeBlock label="Shell" copy={bookCurl} code={highlight(bookCurl, "shell")} />
@@ -46,6 +49,6 @@ import { bindCommand, bookBody, bookCurl, helloBody, helloCurl, queryFields, run
     <CodeBlock label="schema.zig" copy={queryFields} code={highlight(queryFields, "zig")} />
 
     <h2 id="limits">Limits</h2>
-    <p>A response larger than 256 KiB is rejected.</p>
+    <p>A response can be larger than 256 KiB.</p>
   </article>
 </Base>

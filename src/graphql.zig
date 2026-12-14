@@ -36,6 +36,10 @@ pub const TypeDef = struct {
 
 pub const Schema = struct {
     query: []const u8,
+    /// Empty when the schema has no mutation root.
+    mutation: []const u8 = "",
+    /// Empty when the schema has no subscription root.
+    subscription: []const u8 = "",
     types: []const TypeDef,
 
     pub fn get(self: *const Schema, name: []const u8) ?*const TypeDef {
@@ -160,16 +164,34 @@ pub fn execute(
         .err => |msg| return .{ .request_error = msg },
         .oom => return .oom,
     };
-    switch (doc.op) {
-        .query => {},
-        .mutation => return .{ .request_error = "This server does not serve mutations." },
-        .subscription => return .{ .request_error = "This server does not serve subscriptions." },
-    }
     if (operation_name) |want| {
         const have = doc.name orelse return .{ .request_error = "This document does not name an operation." };
         if (!std.mem.eql(u8, want, have)) return .{ .request_error = "The operation name does not match the document." };
     }
-    const root_ty = schema.get(schema.query) orelse return .{ .request_error = "The schema has no query type." };
+    const root_name = switch (doc.op) {
+        .query => schema.query,
+        .mutation => schema.mutation,
+        .subscription => schema.subscription,
+    };
+    if (root_name.len == 0) {
+        const msg: []const u8 = switch (doc.op) {
+            .query => "The schema has no query type.",
+            .mutation => "The schema has no mutation type.",
+            .subscription => "The schema has no subscription type.",
+        };
+        return .{ .request_error = msg };
+    }
+    if (doc.op == .subscription and doc.selection.len != 1) {
+        return .{ .request_error = "A subscription must have exactly one root field." };
+    }
+    const root_ty = schema.get(root_name) orelse {
+        const msg: []const u8 = switch (doc.op) {
+            .query => "The schema has no query type.",
+            .mutation => "The schema has no mutation type.",
+            .subscription => "The schema has no subscription type.",
+        };
+        return .{ .request_error = msg };
+    };
     if (validate(arena, schema, root_ty, doc.selection)) |msg| return .{ .request_error = msg };
     var ctx = Ctx{ .arena = arena };
     const data = execObject(arena, schema, root_ty, .null, doc.selection, variables, &ctx) catch |err| switch (err) {
@@ -761,6 +783,49 @@ test "reject a fragment and a block string" {
     const arena = arena_state.allocator();
     try std.testing.expectEqualStrings("fragments are not supported", parse(arena, "{ ...Book }").err);
     try std.testing.expectEqualStrings("block strings are not supported", parse(arena, "{ hello(name: \"\"\"x\"\"\") }").err);
+}
+
+fn testHello(ctx: *Ctx) ResolverError!Value {
+    _ = ctx;
+    return .{ .string = "ok" };
+}
+
+test "a schema without those roots rejects a mutation and a subscription" {
+    var arena_state = testArena();
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const query_type = TypeDef{
+        .name = "Query",
+        .fields = &.{.{ .name = "hello", .resolve = testHello }},
+    };
+    const schema = Schema{ .query = "Query", .types = &.{query_type} };
+    try std.testing.expectEqualStrings("ok", execute(arena, &schema, "{ hello }", null, null).data.get("hello").?.string);
+    try std.testing.expectEqualStrings(
+        "The schema has no mutation type.",
+        execute(arena, &schema, "mutation { hello }", null, null).request_error,
+    );
+    try std.testing.expectEqualStrings(
+        "The schema has no subscription type.",
+        execute(arena, &schema, "subscription { hello }", null, null).request_error,
+    );
+}
+
+test "parse a mutation and a subscription" {
+    var arena_state = testArena();
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const mutation = switch (parse(arena, "mutation Add { addBook(title: \"Dune\") { title } }")) {
+        .ok => |doc| doc,
+        else => return error.Unexpected,
+    };
+    try std.testing.expectEqual(OperationType.mutation, mutation.op);
+    try std.testing.expectEqualStrings("Add", mutation.name.?);
+    const subscription = switch (parse(arena, "subscription { book(id: \"2\") { title } }")) {
+        .ok => |doc| doc,
+        else => return error.Unexpected,
+    };
+    try std.testing.expectEqual(OperationType.subscription, subscription.op);
+    try std.testing.expectEqualStrings("book", subscription.selection[0].name);
 }
 
 test "unescape a string" {

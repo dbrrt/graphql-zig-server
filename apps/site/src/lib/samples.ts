@@ -1,3 +1,5 @@
+export const fetchCommand = "zig fetch --save git+https://github.com/dbrrt/graphql-zig-server.git";
+
 export const runCommand = "zig build run";
 
 export const bindCommand = "zig build run -- --address 127.0.0.1 --port 8090";

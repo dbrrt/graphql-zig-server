@@ -1,7 +1,7 @@
 <h1 align="center">graphql-server</h1>
 
 <p align="center">
-<b>A GraphQL server on bolt.</b>
+<b>A GraphQL server on bolt for Zig.</b>
 </p>
 
 <p align="center">
@@ -47,7 +47,7 @@ curl -sS http://127.0.0.1:8090/graphql \
   -d '{"query":"query Book($id: ID!) { book(id: $id) { title author } }","variables":{"id":"2"}}'
 ```
 
-`Query` serves `hello`, `book(id:)`, and `books`. Add a field on `Query` in `src/schema.zig`. A response larger than 256 KiB is rejected.
+`Query` serves `hello`, `book(id:)`, and `books`. `Mutation` serves `addBook(title:, author:)`, which stores the book. `Subscription` serves `book(id:)` and returns that book once. Add a field on `Query` in `src/schema.zig`. A response can be larger than 256 KiB.
 
 ## Benchmarks
 

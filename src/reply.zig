@@ -6,7 +6,6 @@ const std = @import("std");
 /// Each response is written into a thread-local slot. A slot is reused only after
 /// `ring_len` later responses on that thread.
 const ring_len = 128;
-const max_len = 256 * 1024;
 
 pub const Slot = struct {
     bytes: []u8 = &.{},
@@ -42,17 +41,11 @@ pub const Slot = struct {
 
     fn reserve(self: *Slot, extra: usize) bool {
         const need = std.math.add(usize, self.len, extra) catch return false;
-        if (need > max_len) return false;
         if (need <= self.bytes.len) return true;
         var cap: usize = if (self.bytes.len == 0) 1024 else self.bytes.len;
         while (cap < need) {
             cap = std.math.mul(usize, cap, 2) catch return false;
-            if (cap > max_len) {
-                cap = max_len;
-                break;
-            }
         }
-        if (cap < need) return false;
         const gpa = std.heap.smp_allocator;
         const grown = if (self.bytes.len == 0)
             gpa.alloc(u8, cap) catch return false
@@ -73,10 +66,9 @@ pub fn take() *Slot {
     return slot;
 }
 
-pub const too_large = "{\"errors\":[{\"message\":\"response is too large\"}]}";
 pub const oom = "{\"errors\":[{\"message\":\"out of memory\"}]}";
 
-test "a reply slot keeps bytes and stops at the size limit" {
+test "a reply slot keeps bytes past 256 KiB" {
     const slot = take();
     try std.testing.expect(slot.append("{\"data\":"));
     try std.testing.expect(slot.appendByte('"'));
@@ -84,9 +76,11 @@ test "a reply slot keeps bytes and stops at the size limit" {
     try std.testing.expect(slot.append("\"}"));
     try std.testing.expectEqualStrings("{\"data\":\"ok\"}", slot.slice());
 
-    const big = try std.testing.allocator.alloc(u8, max_len);
+    slot.reset();
+    const big = try std.testing.allocator.alloc(u8, 256 * 1024 + 64);
     defer std.testing.allocator.free(big);
     @memset(big, 'x');
-    try std.testing.expect(!slot.append(big));
-    try std.testing.expectEqualStrings("{\"data\":\"ok\"}", slot.slice());
+    try std.testing.expect(slot.append(big));
+    try std.testing.expectEqual(big.len, slot.slice().len);
+    try std.testing.expectEqual(@as(u8, 'x'), slot.slice()[256 * 1024]);
 }

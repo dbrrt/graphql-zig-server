@@ -32,7 +32,7 @@ pub fn handle(req: *const bolt.Request, resp: *bolt.Response) void {
         .reject => |rej| {
             const slot = reply.take();
             if (!gql.writeErrors(slot, rej.message, false)) {
-                finish(resp, 500, reply.too_large);
+                finish(resp, 500, reply.oom);
                 return;
             }
             finish(resp, rej.status, slot.slice());
@@ -47,7 +47,7 @@ pub fn handle(req: *const bolt.Request, resp: *bolt.Response) void {
                 .oom => false,
             };
             if (outcome == .oom or !wrote) {
-                finish(resp, 500, if (outcome == .oom) reply.oom else reply.too_large);
+                finish(resp, 500, reply.oom);
                 return;
             }
             const status: u16 = switch (outcome) {
@@ -233,10 +233,69 @@ test "POST executes a query" {
     };
     const resp = call(.POST, "/graphql", &headers, "{\"query\":\"{ books { title } }\"}");
     try std.testing.expectEqual(@as(u16, 200), resp.status);
-    try std.testing.expectEqualStrings(
-        "{\"data\":{\"books\":[{\"title\":\"The Left Hand of Darkness\"},{\"title\":\"Kindred\"},{\"title\":\"The Dispossessed\"}]}}",
+    try std.testing.expect(std.mem.startsWith(
+        u8,
         resp.body,
+        "{\"data\":{\"books\":[{\"title\":\"The Left Hand of Darkness\"},{\"title\":\"Kindred\"},{\"title\":\"The Dispossessed\"}",
+    ));
+    try std.testing.expect(std.mem.endsWith(u8, resp.body, "]}}"));
+}
+
+test "POST executes a mutation and a subscription" {
+    const headers = [_]bolt.Header{
+        .{ .name = "content-type", .value = "application/json" },
+    };
+    const created = call(
+        .POST,
+        "/graphql",
+        &headers,
+        "{\"query\":\"mutation { addBook(title: \\\"Dune\\\", author: \\\"Frank Herbert\\\") { title author } }\"}",
     );
+    try std.testing.expectEqual(@as(u16, 200), created.status);
+    try std.testing.expectEqualStrings(
+        "{\"data\":{\"addBook\":{\"title\":\"Dune\",\"author\":\"Frank Herbert\"}}}",
+        created.body,
+    );
+
+    const event = call(
+        .POST,
+        "/graphql",
+        &headers,
+        "{\"query\":\"subscription { book(id: \\\"2\\\") { title } }\"}",
+    );
+    try std.testing.expectEqual(@as(u16, 200), event.status);
+    try std.testing.expectEqualStrings("{\"data\":{\"book\":{\"title\":\"Kindred\"}}}", event.body);
+
+    const two = call(
+        .POST,
+        "/graphql",
+        &headers,
+        "{\"query\":\"subscription { a: book(id: \\\"2\\\") { title } b: book(id: \\\"1\\\") { title } }\"}",
+    );
+    try std.testing.expectEqual(@as(u16, 400), two.status);
+    try std.testing.expectEqualStrings(
+        "{\"errors\":[{\"message\":\"A subscription must have exactly one root field.\"}]}",
+        two.body,
+    );
+}
+
+test "POST accepts a response larger than 256 KiB" {
+    const headers = [_]bolt.Header{
+        .{ .name = "content-type", .value = "application/json" },
+    };
+    const title_len = 256 * 1024 + 64;
+    const prefix = "{\"query\":\"mutation { addBook(title: \\\"";
+    const suffix = "\\\", author: \\\"Ada\\\") { title } }\"}";
+    const body = try std.testing.allocator.alloc(u8, prefix.len + title_len + suffix.len);
+    defer std.testing.allocator.free(body);
+    @memcpy(body[0..prefix.len], prefix);
+    @memset(body[prefix.len..][0..title_len], 'a');
+    @memcpy(body[prefix.len + title_len ..], suffix);
+
+    const resp = call(.POST, "/graphql", &headers, body);
+    try std.testing.expectEqual(@as(u16, 200), resp.status);
+    try std.testing.expect(resp.body.len > 256 * 1024);
+    try std.testing.expect(std.mem.indexOf(u8, resp.body, "\"title\":\"") != null);
 }
 
 test "GET decodes the query string" {
