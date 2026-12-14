@@ -220,6 +220,13 @@ fn call(method: bolt.Method, target: []const u8, headers: []const bolt.Header, b
     return resp;
 }
 
+fn headerValue(resp: *const bolt.Response, name: []const u8) ?[]const u8 {
+    for (resp.headers_buf[0..resp.headers_len]) |item| {
+        if (std.ascii.eqlIgnoreCase(item.name, name)) return item.value;
+    }
+    return null;
+}
+
 test "POST executes a query" {
     const headers = [_]bolt.Header{
         .{ .name = "content-type", .value = "application/json; charset=utf-8" },
@@ -235,7 +242,41 @@ test "POST executes a query" {
 test "GET decodes the query string" {
     const resp = call(.GET, "/graphql?query=%7Bhello%7D", &.{}, "");
     try std.testing.expectEqual(@as(u16, 200), resp.status);
+    try std.testing.expectEqualStrings(content_type, headerValue(&resp, "content-type").?);
     try std.testing.expectEqualStrings("{\"data\":{\"hello\":\"Hello from bolt\"}}", resp.body);
+}
+
+test "POST passes variables and an operation name" {
+    const headers = [_]bolt.Header{
+        .{ .name = "content-type", .value = "application/json" },
+    };
+    const body =
+        \\{"query":"query Book($id: ID!) { book(id: $id) { title author } }","operationName":"Book","variables":{"id":"2"}}
+    ;
+    const resp = call(.POST, "/graphql", &headers, body);
+    try std.testing.expectEqual(@as(u16, 200), resp.status);
+    try std.testing.expectEqualStrings(
+        "{\"data\":{\"book\":{\"title\":\"Kindred\",\"author\":\"Octavia E. Butler\"}}}",
+        resp.body,
+    );
+}
+
+test "reject a disallowed method, a bad body, and a bad query escape" {
+    const denied = call(.PUT, "/graphql", &.{}, "");
+    try std.testing.expectEqual(@as(u16, 405), denied.status);
+    try std.testing.expectEqualStrings("GET, POST", headerValue(&denied, "allow").?);
+    try std.testing.expectEqualStrings("{\"errors\":[{\"message\":\"method not allowed\"}]}", denied.body);
+
+    const headers = [_]bolt.Header{
+        .{ .name = "content-type", .value = "application/json" },
+    };
+    const bad = call(.POST, "/graphql", &headers, "{");
+    try std.testing.expectEqual(@as(u16, 400), bad.status);
+    try std.testing.expectEqualStrings("{\"errors\":[{\"message\":\"request body is not JSON.\"}]}", bad.body);
+
+    const escaped = call(.GET, "/graphql?query=%ZZ", &.{}, "");
+    try std.testing.expectEqual(@as(u16, 400), escaped.status);
+    try std.testing.expectEqualStrings("{\"errors\":[{\"message\":\"query string is not URL-encoded.\"}]}", escaped.body);
 }
 
 test "reject a missing query, a bad media type, and an unknown path" {

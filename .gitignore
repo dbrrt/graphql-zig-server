@@ -1,6 +1,8 @@
 .zig-cache/
 zig-out/
 zig-pkg/
+bench/node/node_modules/
+bench/go/gql-bench-go
 .DS_Store
 *.tmp
 *.swp

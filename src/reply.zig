@@ -75,3 +75,18 @@ pub fn take() *Slot {
 
 pub const too_large = "{\"errors\":[{\"message\":\"response is too large\"}]}";
 pub const oom = "{\"errors\":[{\"message\":\"out of memory\"}]}";
+
+test "a reply slot keeps bytes and stops at the size limit" {
+    const slot = take();
+    try std.testing.expect(slot.append("{\"data\":"));
+    try std.testing.expect(slot.appendByte('"'));
+    try std.testing.expect(slot.appendFmt("{s}", .{"ok"}));
+    try std.testing.expect(slot.append("\"}"));
+    try std.testing.expectEqualStrings("{\"data\":\"ok\"}", slot.slice());
+
+    const big = try std.testing.allocator.alloc(u8, max_len);
+    defer std.testing.allocator.free(big);
+    @memset(big, 'x');
+    try std.testing.expect(!slot.append(big));
+    try std.testing.expectEqualStrings("{\"data\":\"ok\"}", slot.slice());
+}

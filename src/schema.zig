@@ -111,4 +111,14 @@ test "variable lookup and an unknown field" {
 
     const bad = execute(arena, "{ nope }", null, null);
     try std.testing.expectEqualStrings("Cannot query field \"nope\" on type \"Query\".", bad.request_error);
+
+    const by_int = execute(arena, "{ book(id: 1) { title } }", null, null);
+    try std.testing.expectEqualStrings("The Left Hand of Darkness", by_int.data.get("book").?.get("title").?.string);
+}
+
+test "a mutation is refused" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const bad = execute(arena_state.allocator(), "mutation { hello }", null, null);
+    try std.testing.expectEqualStrings("This server does not serve mutations.", bad.request_error);
 }
