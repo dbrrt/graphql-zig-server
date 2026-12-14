@@ -3,28 +3,49 @@ import CodeBlock from "../components/CodeBlock.astro";
 import DocsNav from "../components/DocsNav.astro";
 import Base from "../layouts/Base.astro";
 import { highlight } from "../lib/highlight";
-import { bindCommand, bookBody, bookCurl, fetchCommand, helloBody, helloCurl, queryFields, runCommand } from "../lib/samples";
+import { appBuild, appMain, bindCommand, bookBody, bookCurl, fetchCommand, helloBody, helloCurl, runCommand, schemaFile } from "../lib/samples";
 ---
 
 <Base
-  title="Guide — graphql-server"
-  description="Fetch graphql-server and serve POST and GET /graphql."
+  title="Quick start — graphql-zig-server"
+  description="Install graphql-zig-server, define a schema, and serve GET and POST /graphql."
   mainClass="wrap guide"
 >
   <DocsNav page="guide" />
 
   <article class="prose">
-    <h1 class="sr-only">Guide</h1>
+    <h1>Quick start</h1>
+    <p>Serve GET and POST /graphql from your Zig app.</p>
 
-    <h2 id="install">Install</h2>
-    <h3 id="fetch">Fetch</h3>
+    <h2 id="install">Installation</h2>
     <CodeBlock label="Shell" copy={fetchCommand} code={highlight(fetchCommand, "shell")} />
-    <p>Zig 0.16.0. <code>zig fetch --save</code> adds graphql-server from the repository.</p>
-    <h3 id="requirements">Requirements</h3>
+    <p>Zig 0.16.0. The package name is <code>graphql_server</code>.</p>
+    <CodeBlock label="build.zig" copy={appBuild} code={highlight(appBuild, "zig")} />
+    <p><code>target</code> and <code>optimize</code> are the ones on the executable.</p>
+
+    <h2 id="schema">Schema</h2>
+    <p>The included schema defines <code>Query</code>. It also serves <code>book</code>, <code>books</code>, <code>addBook</code>, and a one-event <code>book</code> subscription.</p>
+    <CodeBlock label="schema.zig" copy={schemaFile} code={highlight(schemaFile, "zig")} />
+
+    <h2 id="server">Server</h2>
+    <p><code>listen</code> serves GET and POST /graphql until the process stops.</p>
+    <CodeBlock label="main.zig" copy={appMain} code={highlight(appMain, "zig")} />
+    <p>Open <code>http://127.0.0.1:8090/graphql</code>.</p>
+    <CodeBlock label="Shell" copy={helloCurl} code={highlight(helloCurl, "shell")} />
+    <CodeBlock label="Response" copy={helloBody} code={highlight(helloBody, "shell")} />
+
+    <h2 id="queries">Queries</h2>
+    <p>POST /graphql takes application/json with query, and optional operationName and variables. GET /graphql?query= takes the same fields in the query string. The response media type is application/graphql-response+json. A mutation stores a book with addBook(title:, author:). A subscription reads book(id:) once.</p>
+    <CodeBlock label="Shell" copy={bookCurl} code={highlight(bookCurl, "shell")} />
+    <CodeBlock label="Response" copy={bookBody} code={highlight(bookBody, "shell")} />
+
+    <h2 id="responses">Responses</h2>
+    <p>Return a long string or a long list in one response.</p>
+
+    <h2 id="run">Checkout</h2>
     <p>A checkout uses Zig 0.16.0. <code>zig build</code> fetches <a href="https://github.com/dbrrt/bolt">bolt</a>.</p>
-    <h3 id="run">Run</h3>
     <CodeBlock label="Shell" copy={runCommand} code={highlight(runCommand, "shell")} />
-    <p><code>zig build run</code> serves POST and GET /graphql. The default is 127.0.0.1:8090.</p>
+    <p><code>zig build run</code> serves GET and POST /graphql. The default is 127.0.0.1:8090.</p>
     <CodeBlock label="Shell" copy={bindCommand} code={highlight(bindCommand, "shell")} />
     <p><code>--address</code> and <code>--port</code> change the bind address.</p>
     <table>
@@ -32,23 +53,9 @@ import { bindCommand, bookBody, bookCurl, fetchCommand, helloBody, helloCurl, qu
         <tr><th>Task</th><th>Description</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>zig build run</code></td><td>Serve POST and GET /graphql</td></tr>
+        <tr><td><code>zig build run</code></td><td>Serve GET and POST /graphql</td></tr>
         <tr><td><code>zig build test</code></td><td>Parser, schema, and HTTP tests</td></tr>
       </tbody>
     </table>
-
-    <h2 id="queries">Queries</h2>
-    <p>POST /graphql takes application/json with query, and optional operationName and variables. GET /graphql?query= takes the same fields in the query string. The response media type is application/graphql-response+json. A mutation stores a book with addBook(title:, author:). A subscription reads book(id:) once.</p>
-    <CodeBlock label="Shell" copy={helloCurl} code={highlight(helloCurl, "shell")} />
-    <CodeBlock label="Response" copy={helloBody} code={highlight(helloBody, "shell")} />
-    <CodeBlock label="Shell" copy={bookCurl} code={highlight(bookCurl, "shell")} />
-    <CodeBlock label="Response" copy={bookBody} code={highlight(bookBody, "shell")} />
-
-    <h2 id="schema">Schema</h2>
-    <p>Add a field on Query in <code>src/schema.zig</code>.</p>
-    <CodeBlock label="schema.zig" copy={queryFields} code={highlight(queryFields, "zig")} />
-
-    <h2 id="limits">Limits</h2>
-    <p>A response can be larger than 256 KiB.</p>
   </article>
 </Base>

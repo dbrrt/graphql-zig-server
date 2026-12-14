@@ -51,7 +51,7 @@ const highlights = [
 ---
 
 <Base
-  title="graphql-server — a GraphQL server on bolt for Zig"
+  title="graphql-zig-server — a GraphQL server on bolt for Zig"
   description="Serve POST and GET /graphql on 127.0.0.1:8090. Query serves hello, book, and books. Mutation serves addBook. Subscription serves book once."
   mainClass="landing"
 >
@@ -62,10 +62,8 @@ const highlights = [
     <BrushArt name="hero" class="hero-art" box={hero.box} layers={hero.layers} />
     <div class="wrap">
       <h1>A GraphQL server on bolt <span class="h1-for">for <span class="zig-name"><img class="zig-logo zig-logo-light" src={url("zig-light.svg")} alt="" width="301" height="140" /><img class="zig-logo zig-logo-dark" src={url("zig-dark.svg")} alt="" width="301" height="140" /><span class="sr-only">Zig</span></span>.</span></h1>
-      <p class="lede">Serve POST and GET /graphql on 127.0.0.1:8090. Send query, and optional operationName and variables, as application/json or in the query string. Query serves hello, book(id:), and books. Mutation serves addBook(title:, author:), which stores the book. Subscription serves book(id:) once. The response is application/graphql-response+json.</p>
       <div class="actions">
-        <a class="button" href="https://github.com/dbrrt/graphql-zig-server">View on GitHub</a>
-        <a class="button button-quiet" href={url("docs/")}>Read the guide</a>
+        <a class="button" href={url("docs/")}>Read the guide</a>
       </div>
       <div class="hero-grid">
         <div class="proof-wrap">
@@ -133,7 +131,7 @@ const highlights = [
   <section class="section" id="contract">
     <BrushArt name="contract" class="band" box={bands.contract.box} layers={bands.contract.layers} lazy />
     <div class="wrap">
-      <h2>POST and GET /graphql</h2>
+      <h2>Capabilities</h2>
       <div class="pane-rim">
         <ul class="matrix">
           <li>
@@ -156,9 +154,9 @@ const highlights = [
           </li>
           <li>
             <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v10H4z" /><path d="M8 12h8" /></svg>
-            <strong>Response size</strong>
-            <span>A response can be larger than 256 KiB.</span>
-            <a class="matrix-start" href={url("docs/#limits")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
+            <strong>Large responses</strong>
+            <span>Return a long string or a long list in one response.</span>
+            <a class="matrix-start" href={url("docs/#responses")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
           </li>
         </ul>
       </div>

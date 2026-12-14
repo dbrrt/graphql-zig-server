@@ -47,7 +47,7 @@ curl -sS http://127.0.0.1:8090/graphql \
   -d '{"query":"query Book($id: ID!) { book(id: $id) { title author } }","variables":{"id":"2"}}'
 ```
 
-`Query` serves `hello`, `book(id:)`, and `books`. `Mutation` serves `addBook(title:, author:)`, which stores the book. `Subscription` serves `book(id:)` and returns that book once. Add a field on `Query` in `src/schema.zig`. A response can be larger than 256 KiB.
+`Query` serves `hello`, `book(id:)`, and `books`. `Mutation` serves `addBook(title:, author:)`, which stores the book. `Subscription` serves `book(id:)` and returns that book once. Add a field on `Query` in `src/schema.zig`. Return a long string or a long list in one response.
 
 ## Benchmarks
 

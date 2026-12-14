@@ -26,7 +26,7 @@ export function structuredData(input: {
       {
         "@type": "WebSite",
         "@id": `${input.home}#website`,
-        name: "graphql-server",
+        name: "graphql-zig-server",
         url: input.home,
         description: product,
         inLanguage: "en",
@@ -34,7 +34,7 @@ export function structuredData(input: {
       {
         "@type": "SoftwareSourceCode",
         "@id": `${input.home}#software`,
-        name: "graphql-server",
+        name: "graphql-zig-server",
         description: product,
         url: input.home,
         codeRepository: "https://github.com/dbrrt/graphql-zig-server",

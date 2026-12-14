@@ -449,14 +449,6 @@ h1 {
 .zig-logo-dark { display: none; }
 html[data-theme="dark"] .zig-logo-light { display: none; }
 html[data-theme="dark"] .zig-logo-dark { display: inline-block; }
-.lede {
-  margin: 1rem auto 0;
-  max-width: 37rem;
-  color: var(--ink-soft);
-  font-size: clamp(1rem, 1.5vw, 1.15rem);
-  line-height: 1.45;
-  text-wrap: balance;
-}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -1111,6 +1103,13 @@ html:not([data-protocol]) .proto.proto-ready .proto-opt { background: transparen
   min-width: 0;
 }
 .prose { min-width: 0; }
+.prose > h1 {
+  margin: 0;
+  font-size: clamp(1.85rem, 3vw, 2.35rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.prose > h1 + p { margin-top: 0.7rem; }
 .prose h2 { margin-top: 2rem; }
 .prose > h1.sr-only + h2 { margin-top: 0; }
 .prose h3 { margin: 1.6rem 0 0.4rem; font-size: 1.1rem; font-weight: 650; letter-spacing: -0.02em; scroll-margin-top: 4.6rem; }
@@ -1210,7 +1209,6 @@ html:not([data-protocol]) .proto.proto-ready .proto-opt { background: transparen
   .hero-art { --art-skip: -480ms; }
   .hero h1 { max-width: none; font-size: clamp(1.15rem, 5.4vw, 2.05rem); line-height: 1.08; }
   .hero h1 .h1-for { display: block; }
-  .lede { margin-top: 0.7rem; font-size: 0.95rem; }
   .highlights { padding: 1.75rem 0 2.75rem; }
   .stat-rim { width: 100%; }
   .stat-cards { grid-template-columns: minmax(0, 1fr); }

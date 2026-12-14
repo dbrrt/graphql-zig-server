@@ -1,5 +1,4 @@
 const std = @import("std");
-const bolt = @import("bolt");
 const http = @import("http.zig");
 
 const default_address = "127.0.0.1";
@@ -32,7 +31,6 @@ pub fn main(init: std.process.Init) !void {
         }
     }
 
-    var server = bolt.Server.init(address, port, &http.handle, .{});
     std.log.info("graphql on http://{s}:{d}/graphql", .{ address, port });
-    try server.run();
+    try http.listen(address, port);
 }

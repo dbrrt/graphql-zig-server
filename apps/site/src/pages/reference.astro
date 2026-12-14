@@ -4,8 +4,8 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base
-  title="Reference — graphql-server"
-  description="query, operationName, variables, and the fields on Query, Mutation, and Subscription."
+  title="Reference — graphql-zig-server"
+  description="listen, query, operationName, variables, and the fields on Query, Mutation, and Subscription."
   mainClass="wrap guide"
 >
   <DocsNav page="reference" />
@@ -13,11 +13,14 @@ import Base from "../layouts/Base.astro";
   <article class="prose">
     <h1 class="sr-only">Reference</h1>
 
+    <h2 id="server">Server</h2>
+    <p><code>http.listen(address, port)</code> serves GET and POST /graphql with the included schema.</p>
+
     <h2 id="request">Request</h2>
     <p>POST /graphql takes application/json with <code>query</code>, and optional <code>operationName</code> and <code>variables</code>. GET /graphql?query= takes the same fields in the query string.</p>
 
     <h2 id="response">Response</h2>
-    <p>The response media type is <code>application/graphql-response+json</code>.</p>
+    <p>The response media type is <code>application/graphql-response+json</code>. Return a long string or a long list in one response.</p>
 
     <h2 id="query">Query</h2>
     <p><code>Query</code> serves <code>hello</code>, <code>book(id:)</code>, and <code>books</code>.</p>
@@ -27,8 +30,5 @@ import Base from "../layouts/Base.astro";
 
     <h2 id="subscription">Subscription</h2>
     <p><code>Subscription</code> serves <code>book(id:)</code> and returns that book once. The request must select one root field.</p>
-
-    <h2 id="limit">Limit</h2>
-    <p>A response can be larger than 256 KiB.</p>
   </article>
 </Base>

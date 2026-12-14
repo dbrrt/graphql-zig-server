@@ -9,7 +9,7 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
 
-    const mod = b.createModule(.{
+    const mod = b.addModule("graphql_server", .{
         .root_source_file = b.path("src/root.zig"),
         .target = target,
         .optimize = optimize,

@@ -23,20 +23,9 @@ const { page } = Astro.props;
 const guide: Item[] = [
   {
     id: "install",
-    label: "Install",
+    label: "Installation",
     page: "guide",
     icon: ["M12 3v12", "m7 10 5 5 5-5", "M5 21h14"],
-    children: [
-      { id: "fetch", label: "Fetch" },
-      { id: "requirements", label: "Requirements" },
-      { id: "run", label: "Run" },
-    ],
-  },
-  {
-    id: "queries",
-    label: "Queries",
-    page: "guide",
-    icon: ["M8 8h3M8 12h8M8 16h5", "M4 4h16v16H4z"],
   },
   {
     id: "schema",
@@ -45,26 +34,44 @@ const guide: Item[] = [
     icon: ["M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5"],
   },
   {
-    id: "limits",
-    label: "Limits",
+    id: "server",
+    label: "Server",
     page: "guide",
-    icon: ["M4 19V5", "M4 19h16", "M8 15l3-4 3 2 4-6"],
+    icon: ["M4 5h16v14H4z", "M8 9h8", "M8 13h5"],
+  },
+  {
+    id: "queries",
+    label: "Queries",
+    page: "guide",
+    icon: ["M8 8h3M8 12h8M8 16h5", "M4 4h16v16H4z"],
+  },
+  {
+    id: "responses",
+    label: "Responses",
+    page: "guide",
+    icon: ["M4 7h16v10H4z", "M8 12h8"],
+  },
+  {
+    id: "run",
+    label: "Checkout",
+    page: "guide",
+    icon: ["M4 6h16", "M4 12h16", "M4 18h10"],
   },
 ];
 
 const reference: Item[] = [
+  { id: "server", label: "Server", page: "reference" },
   { id: "request", label: "Request", page: "reference" },
   { id: "response", label: "Response", page: "reference" },
   { id: "query", label: "Query", page: "reference" },
   { id: "mutation", label: "Mutation", page: "reference" },
   { id: "subscription", label: "Subscription", page: "reference" },
-  { id: "limit", label: "Limit", page: "reference" },
 ];
 
 const hrefFor = (itemPage: "guide" | "reference", id: string) =>
   page === itemPage ? `#${id}` : url(`${itemPage === "guide" ? "docs" : itemPage}/#${id}`);
 
-const initial = page === "guide" ? "Install" : "Request";
+const initial = page === "guide" ? "Installation" : "Server";
 ---
 
 <nav class="rail" aria-label="Docs">

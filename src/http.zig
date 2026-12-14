@@ -6,6 +6,11 @@ const schema = @import("schema.zig");
 
 const content_type = "application/graphql-response+json; charset=utf-8";
 
+pub fn listen(address: []const u8, port: u16) !void {
+    var server = bolt.Server.init(address, port, &handle, .{});
+    try server.run();
+}
+
 pub fn handle(req: *const bolt.Request, resp: *bolt.Response) void {
     if (!std.mem.eql(u8, req.path(), "/graphql")) {
         resp.status = 404;
