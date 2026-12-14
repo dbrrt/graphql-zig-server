@@ -35,12 +35,12 @@ import { appBuild, appMain, bindCommand, bookBody, bookCurl, fetchCommand, hello
     <CodeBlock label="Response" copy={helloBody} code={highlight(helloBody, "shell")} />
 
     <h2 id="queries">Queries</h2>
-    <p>POST /graphql takes application/json with query, and optional operationName and variables. GET /graphql?query= takes the same fields in the query string. The response media type is application/graphql-response+json. A mutation stores a book with addBook(title:, author:). A subscription reads book(id:) once.</p>
+    <p>A document can use arguments, variables, aliases, and nested fields.</p>
     <CodeBlock label="Shell" copy={bookCurl} code={highlight(bookCurl, "shell")} />
     <CodeBlock label="Response" copy={bookBody} code={highlight(bookBody, "shell")} />
 
     <h2 id="responses">Responses</h2>
-    <p>Return a long string or a long list in one response.</p>
+    <p>A long string or a long list comes back in one response.</p>
 
     <h2 id="run">Checkout</h2>
     <p>A checkout uses Zig 0.16.0. <code>zig build</code> fetches <a href="https://github.com/dbrrt/bolt">bolt</a>.</p>

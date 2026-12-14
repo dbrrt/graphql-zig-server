@@ -52,7 +52,7 @@ const highlights = [
 
 <Base
   title="graphql-zig-server — a GraphQL server on bolt for Zig"
-  description="Serve POST and GET /graphql on 127.0.0.1:8090. Query serves hello, book, and books. Mutation serves addBook. Subscription serves book once."
+  description="Arguments, variables, aliases, and nested fields. A mutation stores a book. A subscription returns one event."
   mainClass="landing"
 >
   <Fragment slot="head">
@@ -135,27 +135,27 @@ const highlights = [
       <div class="pane-rim">
         <ul class="matrix">
           <li>
-            <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5" /><path d="m7 10 5-5 5 5" /><path d="M5 19h14" /></svg>
-            <strong>POST and GET</strong>
-            <span>POST /graphql takes application/json with query, and optional operationName and variables. GET /graphql?query= takes the same fields in the query string.</span>
+            <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 12l5 7" /><path d="m15 5 5 7-5 7" /></svg>
+            <strong>Query syntax</strong>
+            <span>Arguments, variables, aliases, and nested fields.</span>
             <a class="matrix-start" href={url("docs/#queries")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
           </li>
           <li>
-            <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h8M8 12h8M8 16h5" /><rect x="4" y="4" width="16" height="16" rx="2" /></svg>
-            <strong>hello, book, and books</strong>
-            <span>Query serves hello, book(id:), and books. Mutation serves addBook(title:, author:), which stores the book. Subscription serves book(id:) once.</span>
-            <a class="matrix-start" href={url("docs/#queries")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
+            <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+            <strong>Stored writes</strong>
+            <span>A mutation saves the book. Later reads include it.</span>
+            <a class="matrix-start" href={url("reference/#mutation")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
           </li>
           <li>
-            <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M8 13h8M8 17h5" /></svg>
-            <strong>Add a field</strong>
-            <span>Add a field on Query in src/schema.zig.</span>
-            <a class="matrix-start" href={url("docs/#schema")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
+            <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" /></svg>
+            <strong>One event</strong>
+            <span>A subscription returns that book in the response.</span>
+            <a class="matrix-start" href={url("reference/#subscription")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
           </li>
           <li>
             <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v10H4z" /><path d="M8 12h8" /></svg>
-            <strong>Large responses</strong>
-            <span>Return a long string or a long list in one response.</span>
+            <strong>Long results</strong>
+            <span>A long string or a long list comes back in one response.</span>
             <a class="matrix-start" href={url("docs/#responses")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
           </li>
         </ul>

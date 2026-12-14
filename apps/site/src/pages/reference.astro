@@ -20,15 +20,15 @@ import Base from "../layouts/Base.astro";
     <p>POST /graphql takes application/json with <code>query</code>, and optional <code>operationName</code> and <code>variables</code>. GET /graphql?query= takes the same fields in the query string.</p>
 
     <h2 id="response">Response</h2>
-    <p>The response media type is <code>application/graphql-response+json</code>. Return a long string or a long list in one response.</p>
+    <p>The response media type is <code>application/graphql-response+json</code>. A long string or a long list comes back in one response.</p>
 
     <h2 id="query">Query</h2>
-    <p><code>Query</code> serves <code>hello</code>, <code>book(id:)</code>, and <code>books</code>.</p>
+    <p>Ask for <code>hello</code>, <code>book</code> by id, or <code>books</code>.</p>
 
     <h2 id="mutation">Mutation</h2>
-    <p><code>Mutation</code> serves <code>addBook(title:, author:)</code>, which stores the book and returns it.</p>
+    <p><code>addBook</code> takes a title and an author. The book is stored and returned.</p>
 
     <h2 id="subscription">Subscription</h2>
-    <p><code>Subscription</code> serves <code>book(id:)</code> and returns that book once. The request must select one root field.</p>
+    <p><code>book</code> returns that book once. The request selects one root field.</p>
   </article>
 </Base>
