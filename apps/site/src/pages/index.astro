@@ -1,0 +1,180 @@
+---
+import BenchTable from "../components/BenchTable.astro";
+import BrushArt from "../components/BrushArt.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import Base from "../layouts/Base.astro";
+import art from "../lib/art.json";
+import { highlight } from "../lib/highlight";
+import { logos, type Logo } from "../lib/logos";
+import { helloBody, helloCurl, runCommand } from "../lib/samples";
+import { url } from "../lib/url";
+
+const oneRows: { name: string; logo: Logo; times: string[] }[] = [
+  { name: "graphql-server 0.0.0", logo: "zig", times: ["60,023", "58,615", "55,096"] },
+  { name: "graphql-go 1.11.2", logo: "go", times: ["28,634", "26,134", "29,380"] },
+  { name: "graphql-js 16.15.0", logo: "javascript", times: ["13,417", "12,411", "11,884"] },
+];
+
+const manyRows: { name: string; logo: Logo; times: string[] }[] = [
+  { name: "graphql-server 0.0.0", logo: "zig", times: ["159,877", "161,721", "157,347"] },
+  { name: "graphql-go 1.11.2", logo: "go", times: ["133,315", "122,116", "119,108"] },
+  { name: "graphql-js 16.15.0, one process per core", logo: "javascript", times: ["79,491", "65,620", "71,918"] },
+  { name: "graphql-js 16.15.0", logo: "javascript", times: ["16,143", "14,599", "14,214"] },
+];
+
+const { hero, bands } = art;
+const rate = (value: string) => Number(value.replace(/[^\d]/g, ""));
+const cell = (rows: typeof oneRows, name: string, column: number) =>
+  rate(rows.find((row) => row.name === name)?.times[column] ?? "0");
+const times = (value: number) => `${value >= 3.25 ? value.toFixed(1) : Math.round(value)}×`;
+const lib = (name: string) => name.replace(/\s+\d.*$/, "");
+const highlights = [
+  {
+    against: lib("graphql-js 16.15.0"),
+    figure: times(cell(oneRows, "graphql-server 0.0.0", 0) / cell(oneRows, "graphql-js 16.15.0", 0)),
+    word: "hello, 1 connection",
+    text: "graphql-js on hello, one connection",
+  },
+  {
+    against: lib("graphql-js 16.15.0"),
+    figure: times(cell(manyRows, "graphql-server 0.0.0", 0) / cell(manyRows, "graphql-js 16.15.0", 0)),
+    word: "hello, 256 connections",
+    text: "graphql-js on hello, 256 connections",
+  },
+  {
+    against: lib("graphql-go 1.11.2"),
+    figure: times(cell(oneRows, "graphql-server 0.0.0", 0) / cell(oneRows, "graphql-go 1.11.2", 0)),
+    word: "hello, 1 connection",
+    text: "graphql-go on hello, one connection",
+  },
+];
+---
+
+<Base
+  title="graphql-server — a GraphQL server on bolt"
+  description="Serve POST and GET /graphql on 127.0.0.1:8090."
+  mainClass="landing"
+>
+  <Fragment slot="head">
+    {hero.layers.map((layer) => <link rel="preload" as="image" type="image/webp" href={url(`art/${layer.src}`)} />)}
+  </Fragment>
+  <section class="hero">
+    <BrushArt name="hero" class="hero-art" box={hero.box} layers={hero.layers} />
+    <div class="wrap">
+      <h1>A GraphQL server on bolt.</h1>
+      <p class="lede">Serve POST and GET /graphql on 127.0.0.1:8090.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/dbrrt/graphql-zig-server">View on GitHub</a>
+        <a class="button button-quiet" href={url("docs/")}>Read the guide</a>
+      </div>
+      <div class="hero-grid">
+        <div class="proof-wrap">
+          <figure class="proof">
+            <div class="proof-body pair">
+              <CodeBlock label="Shell" copy={helloCurl} code={highlight(helloCurl, "shell")} />
+              <div class="pane night">
+                <div class="block-head">
+                  <p class="pane-label">Response</p>
+                  <button class="copy" type="button" data-copy={helloBody}>Copy</button>
+                </div>
+                <pre><code set:html={highlight(helloBody, "shell")} /></pre>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="highlights">
+    <div class="wrap">
+      <div class="pane-rim stat-rim">
+        <ul class="stat-cards" aria-label="Benchmark highlights">
+          {highlights.map((item) => (
+            <li>
+              <a href="#benchmarks" aria-label={`${item.against} ${item.figure}, ${item.text}`}>
+                <strong>{item.against && <span class="stat-lib">{item.against}</span>}{item.figure}</strong>
+                <span>{item.word}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="install-section" id="install">
+    <BrushArt name="install" class="band" box={bands.install.box} layers={bands.install.layers} lazy />
+    <div class="wrap">
+      <div class="install-block">
+        <h2 class="install-title">Install</h2>
+        <div class="terminal">
+          <code set:html={highlight(runCommand, "shell")} />
+          <button class="copy" type="button" data-copy={runCommand}>Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" id="benchmarks">
+    <BrushArt name="bench" class="band" box={bands.bench.box} layers={bands.bench.layers} lazy />
+    <div class="wrap">
+      <p class="label">Benchmarks</p>
+      <h2>Requests per second</h2>
+      <p class="section-lead"><code>sh bench/run.sh</code> times <code>hello</code>, <code>book</code>, and <code>books</code> on loopback, one keep-alive connection and then 256. Each cell is completed requests per second, and this run is not a ranking (<a href="https://github.com/dbrrt/graphql-zig-server/blob/main/bench/README.md">method</a>).</p>
+      <h3>One connection</h3>
+      <BenchTable rows={oneRows} columns={["hello", "book", "books"]} />
+      <h3>256 connections</h3>
+      <BenchTable rows={manyRows} columns={["hello", "book", "books"]} />
+      <p class="note"><code>sh bench/run.sh</code></p>
+    </div>
+  </section>
+
+  <section class="section" id="contract">
+    <BrushArt name="contract" class="band" box={bands.contract.box} layers={bands.contract.layers} lazy />
+    <div class="wrap">
+      <h2>POST and GET /graphql</h2>
+      <div class="pane-rim">
+        <ul class="matrix">
+          <li>
+            <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5" /><path d="m7 10 5-5 5 5" /><path d="M5 19h14" /></svg>
+            <strong>POST and GET</strong>
+            <span>POST /graphql takes application/json with query, and optional operationName and variables. GET /graphql?query= takes the same fields in the query string.</span>
+            <a class="matrix-start" href={url("docs/#queries")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
+          </li>
+          <li>
+            <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h8M8 12h8M8 16h5" /><rect x="4" y="4" width="16" height="16" rx="2" /></svg>
+            <strong>hello, book, and books</strong>
+            <span>Query serves hello, book(id:), and books.</span>
+            <a class="matrix-start" href={url("docs/#queries")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
+          </li>
+          <li>
+            <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M8 13h8M8 17h5" /></svg>
+            <strong>Add a field</strong>
+            <span>Add a field on Query in src/schema.zig.</span>
+            <a class="matrix-start" href={url("docs/#schema")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
+          </li>
+          <li>
+            <svg class="matrix-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v10H4z" /><path d="M8 12h8" /></svg>
+            <strong>256 KiB</strong>
+            <span>A response larger than 256 KiB is rejected.</span>
+            <a class="matrix-start" href={url("docs/#limits")}>Get started<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section close">
+    <div class="wrap">
+      <div class="actions">
+        <a class="button" href="https://github.com/dbrrt/graphql-zig-server">View on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="grain" style={`background-image:url(${url("art/grain.png")})`} aria-hidden="true"></div>
+  <svg class="logo-sprite" aria-hidden="true">
+    {Object.entries(logos).map(([name, path]) => <symbol id={`logo-${name}`} viewBox="0 0 24 24"><path d={path} fill="currentColor" /></symbol>)}
+  </svg>
+</Base>

@@ -1,4 +1,7 @@
 .zig-cache/
+apps/site/node_modules/
+apps/site/dist/
+apps/site/.astro/
 zig-out/
 zig-pkg/
 bench/node/node_modules/

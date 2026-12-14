@@ -1,0 +1,28 @@
+---
+import DocsNav from "../components/DocsNav.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Reference — graphql-server"
+  description="query, operationName, variables, and the Query fields hello, book, and books."
+  mainClass="wrap guide"
+>
+  <DocsNav page="reference" />
+
+  <article class="prose">
+    <h1 class="sr-only">Reference</h1>
+
+    <h2 id="request">Request</h2>
+    <p>POST /graphql takes application/json with <code>query</code>, and optional <code>operationName</code> and <code>variables</code>. GET /graphql?query= takes the same fields in the query string.</p>
+
+    <h2 id="response">Response</h2>
+    <p>The response media type is <code>application/graphql-response+json</code>.</p>
+
+    <h2 id="query">Query</h2>
+    <p><code>Query</code> serves <code>hello</code>, <code>book(id:)</code>, and <code>books</code>.</p>
+
+    <h2 id="limit">Limit</h2>
+    <p>A response larger than 256 KiB is rejected.</p>
+  </article>
+</Base>

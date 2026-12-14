@@ -1,0 +1,52 @@
+---
+import CodeBlock from "./CodeBlock.astro";
+import FileMark from "./FileMark.astro";
+
+export interface ProofFile {
+  id: string;
+  label: string;
+  copy: string;
+  code: string;
+}
+
+interface Props {
+  group: string;
+  files: ProofFile[];
+}
+
+const { group, files } = Astro.props;
+const rules = files
+  .map(
+    (_, index) =>
+      `.proof-body:has(#pf-${group}-${index}:checked) .file-pane-${group}-${index} { display: flex; }`,
+  )
+  .join("\n");
+---
+
+<style is:inline set:html={rules} />
+<div class="proof-files" role="radiogroup" aria-label="Files">
+  {
+    files.map((file, index) => (
+      <label class="proof-file">
+        <input
+          type="radio"
+          name={`proof-files-${group}`}
+          id={`pf-${group}-${index}`}
+          value={file.id}
+          checked={index === 0}
+        />
+        <FileMark name={file.label} fallback />
+        <span>{file.label}</span>
+      </label>
+    ))
+  }
+</div>
+<div class="proof-code">
+  {
+    files.map((file, index) => (
+      <div class={`file-pane file-pane-${group}-${index}`} data-file={file.id}>
+        <CodeBlock label={file.label} copy={file.copy} code={file.code} />
+      </div>
+    ))
+  }
+</div>

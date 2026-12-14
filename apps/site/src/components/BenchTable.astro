@@ -1,0 +1,121 @@
+---
+import type { Logo } from "../lib/logos";
+
+interface Row {
+  name: string;
+  logo: Logo;
+  times: string[];
+}
+
+interface Props {
+  rows: Row[];
+  columns: string[];
+  wide?: boolean;
+}
+
+const { rows, columns, wide = false } = Astro.props;
+
+function parseRate(value: string): number {
+  return Number(value.replace(/[^\d]/g, ""));
+}
+
+const peaks = columns.map((_, index) =>
+  Math.max(0, ...rows.map((row) => parseRate(row.times[index] ?? "0"))),
+);
+
+function barWidth(value: string, index: number): string {
+  const rate = parseRate(value);
+  const peak = peaks[index] ?? 0;
+  if (rate <= 0 || peak <= 0) return "0%";
+  return `${Math.max(8, Math.round((rate / peak) * 100))}%`;
+}
+---
+
+<div class="pane-rim">
+<div class="table-scroll">
+  <table class:list={["bench", { "bench-wide": wide }]}>
+    <thead>
+      <tr>
+        <th>Target</th>
+        {columns.map((column) => <th class:list={["num-col", { desk: wide }]}>{column}</th>)}
+        {
+          wide && (
+            <>
+              <th class="num-col mob">Keep</th>
+              <th class="num-col mob">Pipe</th>
+            </>
+          )
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr class={row.name.startsWith("graphql-server") ? "ours" : undefined}>
+            <th scope="row">
+              <span class="target">
+                <svg class="tech-logo" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href={`#logo-${row.logo}`} />
+                </svg>
+                {row.name}
+              </span>
+            </th>
+            {
+              wide ? (
+                <>
+                  <td class="num-col desk">
+                    <span class="filter">
+                      <span class="track">{parseRate(row.times[0]) > 0 && <i style={`width: ${barWidth(row.times[0], 0)}`} />}</span>
+                      <span class="time">{row.times[0]}</span>
+                    </span>
+                  </td>
+                  <td class="num-col desk">
+                    <span class="filter">
+                      <span class="track">{parseRate(row.times[1]) > 0 && <i style={`width: ${barWidth(row.times[1], 1)}`} />}</span>
+                      <span class="time">{row.times[1]}</span>
+                    </span>
+                  </td>
+                  <td class="num-col desk">
+                    <span class="filter">
+                      <span class="track">{parseRate(row.times[2]) > 0 && <i style={`width: ${barWidth(row.times[2], 2)}`} />}</span>
+                      <span class="time">{row.times[2]}</span>
+                    </span>
+                  </td>
+                  <td class="num-col desk">
+                    <span class="filter">
+                      <span class="track">{parseRate(row.times[3]) > 0 && <i style={`width: ${barWidth(row.times[3], 3)}`} />}</span>
+                      <span class="time">{row.times[3]}</span>
+                    </span>
+                  </td>
+                  <td class="num-col mob">
+                    <span class="stack pair">
+                      <span class="track">{parseRate(row.times[0]) > 0 && <i style={`width: ${barWidth(row.times[0], 0)}`} />}</span>
+                      <span class="time">{row.times[0]}</span>
+                      <span class="time">{row.times[1]}</span>
+                    </span>
+                  </td>
+                  <td class="num-col mob">
+                    <span class="stack">
+                      <span class="time">{row.times[2]}</span>
+                      <span class="time">{row.times[3]}</span>
+                    </span>
+                  </td>
+                </>
+              ) : (
+                row.times.map((time, index) => (
+                  <td class="num-col">
+                    <span class="filter">
+                      <span class="track">{parseRate(time) > 0 && <i style={`width: ${barWidth(time, index)}`} />}</span>
+                      <span class="time">{time}</span>
+                    </span>
+                  </td>
+                ))
+              )
+            }
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+</div>
