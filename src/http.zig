@@ -6,12 +6,32 @@ const schema = @import("schema.zig");
 
 const content_type = "application/graphql-response+json; charset=utf-8";
 
-pub fn listen(address: []const u8, port: u16) !void {
-    var server = bolt.Server.init(address, port, &handle, .{});
+/// Serves `served` on GET and POST /graphql until the process stops.
+pub fn serve(comptime served: *const gql.Schema, address: []const u8, port: u16) !void {
+    var server = bolt.Server.init(address, port, &Endpoint(served).handle, .{});
     try server.run();
 }
 
+/// Serves the included schema on GET and POST /graphql until the process stops.
+pub fn listen(address: []const u8, port: u16) !void {
+    return serve(&schema.schema, address, port);
+}
+
+/// Answers one request with the included schema.
 pub fn handle(req: *const bolt.Request, resp: *bolt.Response) void {
+    respond(&schema.schema, req, resp);
+}
+
+/// Bolt takes a plain function pointer, so the schema is bound at compile time.
+fn Endpoint(comptime served: *const gql.Schema) type {
+    return struct {
+        fn handle(req: *const bolt.Request, resp: *bolt.Response) void {
+            respond(served, req, resp);
+        }
+    };
+}
+
+fn respond(served: *const gql.Schema, req: *const bolt.Request, resp: *bolt.Response) void {
     if (!std.mem.eql(u8, req.path(), "/graphql")) {
         resp.status = 404;
         resp.setHeader("content-type", "text/plain; charset=utf-8") catch {};
@@ -43,7 +63,7 @@ pub fn handle(req: *const bolt.Request, resp: *bolt.Response) void {
             finish(resp, rej.status, slot.slice());
         },
         .ok => |doc| {
-            const outcome = schema.execute(arena, doc.source, doc.operation_name, doc.variables);
+            const outcome = gql.execute(arena, served, doc.source, doc.operation_name, doc.variables);
             const slot = reply.take();
             const wrote = switch (outcome) {
                 .data => |value| gql.writeData(slot, value),
@@ -210,6 +230,16 @@ fn percentDecode(arena: std.mem.Allocator, src: []const u8) error{ BadEncoding, 
 }
 
 fn call(method: bolt.Method, target: []const u8, headers: []const bolt.Header, body: []const u8) bolt.Response {
+    return callWith(&handle, method, target, headers, body);
+}
+
+fn callWith(
+    handler: bolt.Handler,
+    method: bolt.Method,
+    target: []const u8,
+    headers: []const bolt.Header,
+    body: []const u8,
+) bolt.Response {
     var scratch: [64]u8 = undefined;
     var resp: bolt.Response = undefined;
     resp.reset(&scratch);
@@ -221,7 +251,7 @@ fn call(method: bolt.Method, target: []const u8, headers: []const bolt.Header, b
         .body = body,
         .keep_alive = true,
     };
-    handle(&req, &resp);
+    handler(&req, &resp);
     return resp;
 }
 
@@ -244,6 +274,34 @@ test "POST executes a query" {
         "{\"data\":{\"books\":[{\"title\":\"The Left Hand of Darkness\"},{\"title\":\"Kindred\"},{\"title\":\"The Dispossessed\"}",
     ));
     try std.testing.expect(std.mem.endsWith(u8, resp.body, "]}}"));
+}
+
+fn testGreeting(ctx: *gql.Ctx) gql.ResolverError!gql.Value {
+    _ = ctx;
+    return .{ .string = "from the app" };
+}
+
+const test_schema: gql.Schema = .{
+    .query = "Query",
+    .types = &.{
+        .{ .name = "Query", .fields = &.{.{ .name = "greeting", .resolve = testGreeting }} },
+    },
+};
+
+test "an endpoint serves the schema it was given" {
+    const headers = [_]bolt.Header{
+        .{ .name = "content-type", .value = "application/json" },
+    };
+    const own = callWith(&Endpoint(&test_schema).handle, .POST, "/graphql", &headers, "{\"query\":\"{ greeting }\"}");
+    try std.testing.expectEqual(@as(u16, 200), own.status);
+    try std.testing.expectEqualStrings("{\"data\":{\"greeting\":\"from the app\"}}", own.body);
+
+    const included = callWith(&Endpoint(&test_schema).handle, .POST, "/graphql", &headers, "{\"query\":\"{ hello }\"}");
+    try std.testing.expectEqual(@as(u16, 400), included.status);
+    try std.testing.expectEqualStrings(
+        "{\"errors\":[{\"message\":\"Cannot query field \\\"hello\\\" on type \\\"Query\\\".\"}]}",
+        included.body,
+    );
 }
 
 test "POST executes a mutation and a subscription" {

@@ -1,0 +1,28 @@
+---
+import Code from "../../components/Code.astro";
+import Exchange from "../../components/Exchange.astro";
+import Doc from "../../layouts/Doc.astro";
+import { subscriptionExchange, subscriptionType, twoRootsExchange } from "../../lib/samples";
+
+const sections = [
+  { id: "type", label: "Add a Subscription type" },
+  { id: "once", label: "Answered once" },
+  { id: "one-field", label: "One root field" },
+];
+---
+
+<Doc path="docs/subscriptions/" sections={sections}>
+  <h2 id="type">Add a Subscription type</h2>
+  <p>A subscription is a field on a third root type. Define it and name it in <code>.subscription</code>. Its resolver is written like a query resolver, and may be the same function.</p>
+  <Code label="src/schema.zig" lang="zig" source={subscriptionType} />
+  <p>This field reuses <code>book</code>. A schema with no <code>.subscription</code> rejects the operation.</p>
+
+  <h2 id="once">Answered once</h2>
+  <p>This server does not stream. It runs the resolver once and returns one <code>data</code> object in the HTTP response, then the request is over. No connection stays open, and there is no WebSocket or event stream.</p>
+  <Exchange of={subscriptionExchange} />
+  <p>That makes a subscription a read with a different root. It fits a client that sends subscriptions over plain HTTP and expects a first event. It does not push later changes.</p>
+
+  <h2 id="one-field">One root field</h2>
+  <p>A subscription selects exactly one field at the root. Two are rejected before anything runs.</p>
+  <Exchange of={twoRootsExchange} />
+</Doc>

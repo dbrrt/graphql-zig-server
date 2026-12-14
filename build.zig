@@ -48,6 +48,30 @@ pub fn build(b: *std.Build) void {
     const run_step = b.step("run", "Serve GraphQL on 127.0.0.1:8090");
     run_step.dependOn(&run_cmd.step);
 
+    const example_mod = b.createModule(.{
+        .root_source_file = b.path("examples/library/main.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "graphql_server", .module = mod },
+        },
+    });
+    const example = b.addExecutable(.{ .name = "library", .root_module = example_mod });
+    b.installArtifact(example);
+    const example_step = b.step("example", "Serve examples/library on 127.0.0.1:8090");
+    example_step.dependOn(&b.addRunArtifact(example).step);
+    const example_tests = b.addTest(.{
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("examples/library/schema.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "graphql_server", .module = mod },
+            },
+        }),
+    });
+    test_step.dependOn(&b.addRunArtifact(example_tests).step);
+
     const load = b.addExecutable(.{
         .name = "gql-bench",
         .root_module = b.createModule(.{

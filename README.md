@@ -35,7 +35,8 @@ zig build run
 | Task | Description |
 | --- | --- |
 | `zig build run` | Serve `POST` and `GET` `/graphql` |
-| `zig build test` | Parser, schema, and HTTP tests |
+| `zig build example` | Serve `examples/library`, the app the docs build |
+| `zig build test` | Parser, schema, HTTP, and example tests |
 
 ## Usage
 
@@ -48,6 +49,10 @@ curl -sS http://127.0.0.1:8090/graphql \
 ```
 
 Ask for `hello`, one book, or the list. `addBook` takes a title and an author, stores the book, and returns it. A subscription returns that book once. A long string or a long list comes back in one response.
+
+## Use it in your app
+
+`graphql_server.http.serve(&schema, "127.0.0.1", 8090)` serves your own schema. The [docs](https://dbrrt.github.io/graphql-zig-server/docs/) cover queries, arguments, objects, scalars, mutations, subscriptions, errors, and testing, and `examples/library` is the finished app.
 
 ## Benchmarks
 

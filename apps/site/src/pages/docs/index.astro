@@ -1,0 +1,48 @@
+---
+import Code from "../../components/Code.astro";
+import Doc from "../../layouts/Doc.astro";
+import { appBuild, appMain, fetchCommand, helloBody, helloCurl, quickSchema, runCommand } from "../../lib/samples";
+import { url } from "../../lib/url";
+
+const sections = [
+  { id: "install", label: "Install" },
+  { id: "schema", label: "Define a schema" },
+  { id: "server", label: "Start the server" },
+  { id: "query", label: "Send a query" },
+  { id: "next", label: "Next steps" },
+];
+---
+
+<Doc path="docs/" sections={sections}>
+  <h2 id="install">Install</h2>
+  <p>You need Zig 0.16.0 and a project with a <code>build.zig</code>. Fetch the package:</p>
+  <Code label="Shell" lang="shell" source={fetchCommand} />
+  <p>That records <code>graphql_server</code> in <code>build.zig.zon</code>. Import it into your executable in <code>build.zig</code>:</p>
+  <Code label="build.zig" lang="zig" source={appBuild} />
+  <p><code>exe</code> is your executable. <code>target</code> and <code>optimize</code> are the ones it is built with.</p>
+
+  <h2 id="schema">Define a schema</h2>
+  <p>A schema lists types, and a type lists fields. This one has a <code>Query</code> type with one field, <code>hello</code>, answered by the function of the same name.</p>
+  <Code label="src/schema.zig" lang="zig" source={quickSchema} />
+  <p>The function is a resolver. It runs when a query selects the field, and what it returns is the field's value.</p>
+
+  <h2 id="server">Start the server</h2>
+  <p>Pass the schema to <code>serve</code> with an address and a port.</p>
+  <Code label="src/main.zig" lang="zig" source={appMain} />
+  <p><code>serve</code> answers GET and POST /graphql with your schema until the process stops. Run the app:</p>
+  <Code label="Shell" lang="shell" source={runCommand} />
+
+  <h2 id="query">Send a query</h2>
+  <Code label="Shell" lang="shell" source={helloCurl} />
+  <Code label="Response" lang="json" source={helloBody} />
+
+  <h2 id="next">Next steps</h2>
+  <p>The guide grows this schema into a small library catalog, one page at a time.</p>
+  <ul>
+    <li><a href={url("docs/queries/")}>Queries</a>: return an object and a list.</li>
+    <li><a href={url("docs/arguments/")}>Arguments</a>: read what the client passes.</li>
+    <li><a href={url("docs/scalars/")}>Scalars</a>: numbers, lists, and a <code>Date</code>.</li>
+    <li><a href={url("docs/mutations/")}>Mutations</a>: store a book.</li>
+  </ul>
+  <p>The finished app is in <a href="https://github.com/dbrrt/graphql-zig-server/tree/main/examples/library">examples/library</a>.</p>
+</Doc>

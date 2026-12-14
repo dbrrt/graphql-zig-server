@@ -1,0 +1,44 @@
+---
+import Code from "../../components/Code.astro";
+import Exchange from "../../components/Exchange.astro";
+import Doc from "../../layouts/Doc.astro";
+import { authorBooks, bookStruct, bookValue, nestedExchange, nullExchange, objectTypes } from "../../lib/samples";
+
+const sections = [
+  { id: "type", label: "Define an object type" },
+  { id: "value", label: "Build the value" },
+  { id: "nested", label: "Nest an object" },
+  { id: "parent", label: "Resolve from the parent" },
+  { id: "null", label: "Null" },
+];
+---
+
+<Doc path="docs/objects/" sections={sections}>
+  <h2 id="type">Define an object type</h2>
+  <p>An object type is a <code>gql.TypeDef</code> whose fields are mostly plain scalars. A field that returns it names the type in <code>.of</code>, and every type named that way goes in the schema's <code>.types</code>.</p>
+  <Code label="src/schema.zig" lang="zig" source={objectTypes} />
+  <p><code>Book</code> has no resolvers, so a query reads its fields from the book that <code>book</code> or <code>books</code> returned.</p>
+
+  <h2 id="value">Build the value</h2>
+  <p>A resolver returns an object as <code>.object</code>, a slice of <code>gql.Field</code>: a name and a <code>gql.Value</code>. The app keeps its own struct. A function turns one into a value.</p>
+  <Code label="src/schema.zig" lang="zig" source={bookStruct} />
+  <Code label="src/schema.zig" lang="zig" source={bookValue} />
+  <p>Every field that has no resolver must be in the slice, even if the query does not select it. A selected field that is missing fails the request with <code>A selected field is missing from the parent object.</code></p>
+  <p>Allocate from <code>ctx.arena</code>. The slices live until the response is written, then the arena is freed.</p>
+
+  <h2 id="nested">Nest an object</h2>
+  <p><code>Book.author</code> is itself an object. The field names its type, and <code>bookValue</code> supplies the nested value:</p>
+  <Code label="src/schema.zig" lang="zig" source={objectTypes} />
+  <p>The nested object is read the same way as the book: only the subfields the query selects are written.</p>
+
+  <h2 id="parent">Resolve from the parent</h2>
+  <p>A field can have a resolver of its own. <code>Author.books</code> finds the books by one author, and only runs when a query selects it. <code>ctx.parent</code> is the author object that <code>bookValue</code> built.</p>
+  <Code label="src/schema.zig" lang="zig" source={authorBooks} />
+  <Exchange of={nestedExchange} />
+  <p>Use a resolver for what is costly or not always wanted, such as a related list. Keep the rest in the parent's value.</p>
+
+  <h2 id="null">Null</h2>
+  <p>An object field may return <code>.null</code>, and a list of objects may hold <code>.null</code> items. Both are written as <code>null</code>, and the subfields are not run.</p>
+  <Exchange of={nullExchange} />
+  <p>An object field that returns anything other than <code>.object</code> or <code>.null</code> fails the request with <code>A field resolved to a scalar where an object was required.</code></p>
+</Doc>

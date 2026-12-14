@@ -1,0 +1,15 @@
+---
+import type { Exchange } from "../lib/samples";
+import Code from "./Code.astro";
+
+interface Props {
+  /** An operation, the variables sent with it, and the body the server returns. */
+  of: Exchange;
+}
+
+const { query, variables, response } = Astro.props.of;
+---
+
+<Code label="Query" lang="graphql" source={query} />
+{variables && <Code label="Variables" lang="json" source={variables} />}
+<Code label="Response" lang="json" source={response} />

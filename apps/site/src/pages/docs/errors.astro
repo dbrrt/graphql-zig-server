@@ -1,0 +1,65 @@
+---
+import Code from "../../components/Code.astro";
+import DocTable from "../../components/DocTable.astro";
+import Exchange from "../../components/Exchange.astro";
+import Doc from "../../layouts/Doc.astro";
+import { failLines, fullBody, requestLine, unknownFieldExchange } from "../../lib/samples";
+
+const sections = [
+  { id: "request", label: "Reject a request" },
+  { id: "fail", label: "Report a failure" },
+  { id: "memory", label: "Out of memory" },
+  { id: "server", label: "What the server rejects" },
+  { id: "http", label: "HTTP errors" },
+  { id: "shape", label: "The error body" },
+];
+---
+
+<Doc path="docs/errors/" sections={sections}>
+  <h2 id="request">Reject a request</h2>
+  <p>When the client sent something wrong, such as a missing argument or a bad date, call <code>ctx.request</code> with a message and return its result.</p>
+  <Code label="src/schema.zig" lang="zig" source={requestLine} />
+  <p>The response is a 400 with the message and no <code>data</code>.</p>
+
+  <h2 id="fail">Report a failure</h2>
+  <p>When the request was fine and the work failed, such as a full store or an unreachable database, call <code>ctx.fail</code>.</p>
+  <Code label="src/schema.zig" lang="zig" source={failLines} />
+  <p>The response is a 200 with the message and <code>"data": null</code>.</p>
+  <Code label="Response" lang="json" source={fullBody} />
+  <DocTable head={["Call", "Meaning", "Status", "Body"]}>
+    <tr><td><code>ctx.request(msg)</code></td><td>The client's request is wrong.</td><td>400</td><td><code>errors</code></td></tr>
+    <tr><td><code>ctx.fail(msg)</code></td><td>The work failed.</td><td>200</td><td><code>errors</code> and <code>data: null</code></td></tr>
+  </DocTable>
+  <p>Both stop the operation. There is no partial result: the response holds one message and no fields, and the fields after the failing one do not run. A mutation field that ran earlier has still done its work, because nothing is rolled back.</p>
+  <p>The message must outlive the call, so use a string literal, or allocate it from <code>ctx.arena</code>.</p>
+
+  <h2 id="memory">Out of memory</h2>
+  <p>An allocation can fail. Return <code>error.OutOfMemory</code> from the resolver, usually with a bare <code>try</code>, and the server answers 500 with <code>out of memory</code>.</p>
+
+  <h2 id="server">What the server rejects</h2>
+  <p>These are rejected with a 400 before any resolver runs. The document and the schema decide each one.</p>
+  <DocTable head={["Message", "Cause"]}>
+    <tr><td><code>Cannot query field "x" on type "T".</code></td><td>The type has no such field.</td></tr>
+    <tr><td><code>Field "x" must have a selection of subfields.</code></td><td>An object or list field with nothing selected.</td></tr>
+    <tr><td><code>Field "x" must not have a selection set.</code></td><td>A scalar field with a selection.</td></tr>
+    <tr><td><code>Field "x" is duplicated.</code></td><td>Two selections share a response name.</td></tr>
+    <tr><td><code>A subscription must have exactly one root field.</code></td><td>Zero or several root fields.</td></tr>
+    <tr><td><code>The schema has no mutation type.</code></td><td>No <code>.mutation</code> in the schema. Likewise for subscriptions and queries.</td></tr>
+    <tr><td><code>The operation name does not match the document.</code></td><td>The request's <code>operationName</code> differs from the document's.</td></tr>
+  </DocTable>
+  <Exchange of={unknownFieldExchange} />
+  <p>One more is found later. A variable is read when the field that uses it runs. If the request did not send it, the answer is a 400 with <code>Variable "x" is not defined.</code>, and any field before it has already run. A resolver's own <code>ctx.request</code> works the same way.</p>
+  <p>A document that does not parse is also a 400, with a message such as <code>expected a name</code>. Fragments and directives are rejected here too, as <a href="../../reference/#limits">not supported</a>.</p>
+
+  <h2 id="http">HTTP errors</h2>
+  <DocTable head={["Status", "Cause"]}>
+    <tr><td>400</td><td>The body is not JSON or not an object, <code>query</code> is missing or not a string, <code>operationName</code> or <code>variables</code> has the wrong type, or the GET query string is not URL-encoded.</td></tr>
+    <tr><td>404</td><td>The path is not <code>/graphql</code>.</td></tr>
+    <tr><td>405</td><td>The method is not GET or POST.</td></tr>
+    <tr><td>415</td><td>A POST whose <code>content-type</code> is not <code>application/json</code>.</td></tr>
+    <tr><td>500</td><td>Out of memory.</td></tr>
+  </DocTable>
+
+  <h2 id="shape">The error body</h2>
+  <p>An error is <code>{'{"errors":[{"message":"..."}]}'}</code>. It carries a message and nothing else: no <code>locations</code>, <code>path</code>, or <code>extensions</code>. Write messages a client can act on.</p>
+</Doc>

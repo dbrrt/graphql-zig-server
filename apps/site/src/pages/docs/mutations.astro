@@ -1,0 +1,48 @@
+---
+import Code from "../../components/Code.astro";
+import Exchange from "../../components/Exchange.astro";
+import Doc from "../../layouts/Doc.astro";
+import {
+  addBookExchange,
+  addBookResolver,
+  mutationType,
+  shelfState,
+  storeFn,
+  twoMutationsExchange,
+} from "../../lib/samples";
+
+const sections = [
+  { id: "type", label: "Add a Mutation type" },
+  { id: "resolver", label: "Write the resolver" },
+  { id: "state", label: "Keep state safely" },
+  { id: "order", label: "Order" },
+];
+---
+
+<Doc path="docs/mutations/" sections={sections}>
+  <h2 id="type">Add a Mutation type</h2>
+  <p>A mutation is a field on a second root type. Define the type and name it in the schema's <code>.mutation</code>.</p>
+  <Code label="src/schema.zig" lang="zig" source={mutationType} />
+  <p>A schema with no <code>.mutation</code> rejects mutations. Send them with POST. The server also runs one that arrives on GET, which GraphQL over HTTP does not allow, so do not rely on it.</p>
+
+  <h2 id="resolver">Write the resolver</h2>
+  <p>A mutation resolver is a query resolver that changes something. It reads its <a href="../arguments/">arguments</a>, does the work, and returns the new state, so the client does not need a second request.</p>
+  <Code label="src/schema.zig" lang="zig" source={addBookResolver} />
+  <Exchange of={addBookExchange} />
+  <p>A missing or malformed argument is a request error, and <code>addBook</code> stores nothing: its checks all run before <code>store</code>.</p>
+
+  <h2 id="state">Keep state safely</h2>
+  <p>The app owns its data. Two rules keep it correct.</p>
+  <p><strong>Copy what you keep.</strong> Strings in an argument live on the request arena, which is freed after the response. A stored value copies them to an allocator that lasts, here <code>std.heap.smp_allocator</code>.</p>
+  <p><strong>Lock shared state.</strong> The server runs one worker thread per CPU core, and resolvers run on all of them at once. Allocate before taking the lock, hold it only to read or write, and release it before building the response.</p>
+  <Code label="src/schema.zig" lang="zig" source={storeFn} />
+  <Code label="src/schema.zig" lang="zig" source={shelfState} />
+  <p>The shelf is a fixed array that only grows, so a reader takes the length under the lock and then reads without it. A database client, a cache, or a queue goes in the same place: a value the resolvers share, behind whatever lock it needs.</p>
+  <p>When the shelf is full, <code>addBook</code> reports a failure instead of a bad request. <a href="../errors/">Errors</a> explains the difference.</p>
+
+  <h2 id="order">Order</h2>
+  <p>Fields in a mutation run in the order they are written, one after another, so a later field sees what an earlier one stored.</p>
+  <Exchange of={twoMutationsExchange} />
+  <p>These ids assume a server that has just started.</p>
+  <p>Nothing is rolled back. If a later field fails, the response is an error, but the fields before it have already stored their data. Check what a field needs before it changes anything, and write mutations that a client can safely send once per field.</p>
+</Doc>

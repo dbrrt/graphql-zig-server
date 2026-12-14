@@ -1,0 +1,44 @@
+---
+import Code from "../../components/Code.astro";
+import DocTable from "../../components/DocTable.astro";
+import Doc from "../../layouts/Doc.astro";
+import { testBook, testError, testStep, testVariables, testCommand } from "../../lib/samples";
+
+const sections = [
+  { id: "execute", label: "Execute an operation" },
+  { id: "variables", label: "Variables" },
+  { id: "errors", label: "Errors" },
+  { id: "run", label: "Run the tests" },
+];
+---
+
+<Doc path="docs/testing/" sections={sections}>
+  <h2 id="execute">Execute an operation</h2>
+  <p><code>gql.execute</code> runs an operation against a schema and returns the outcome. It does not open a socket, so a test is a plain Zig <code>test</code> block, next to the schema.</p>
+  <Code label="src/schema.zig" lang="zig" source={testBook} />
+  <p>The arguments are an allocator, the schema, the document, an operation name, and variables. Use an arena over <code>std.testing.allocator</code>, as above: the parser and the resolvers allocate from it, and one <code>deinit</code> frees it all.</p>
+  <p>The result is a union:</p>
+  <DocTable head={["Outcome", "Holds", "HTTP status"]}>
+    <tr><td><code>.data</code></td><td>The <code>gql.Value</code> for the <code>data</code> member. Read it with <code>.get(name)</code>.</td><td>200</td></tr>
+    <tr><td><code>.request_error</code></td><td>A message. See <code>ctx.request</code> and the checks.</td><td>400</td></tr>
+    <tr><td><code>.exec_error</code></td><td>A message. See <code>ctx.fail</code>.</td><td>200</td></tr>
+    <tr><td><code>.oom</code></td><td>Nothing.</td><td>500</td></tr>
+  </DocTable>
+  <p>Reading a field of the wrong outcome, such as <code>.data</code> on an error, is a safety-checked panic in a debug build. In a test that is the failure you want.</p>
+
+  <h2 id="variables">Variables</h2>
+  <p>Variables are a <code>std.json.Value</code> object. Parse them from a JSON string.</p>
+  <Code label="src/schema.zig" lang="zig" source={testVariables} />
+  <p>To name an operation, pass its name as the fourth argument. It must match the document.</p>
+
+  <h2 id="errors">Errors</h2>
+  <p>A request error is a message on the outcome. Compare it as a string.</p>
+  <Code label="src/schema.zig" lang="zig" source={testError} />
+  <p>Test the cases a client can reach: a missing argument, a malformed one, a value that is not there. They are the ones a resolver is written to handle.</p>
+
+  <h2 id="run">Run the tests</h2>
+  <p>A test step builds a test from the file that holds the tests, with the same import as the app.</p>
+  <Code label="build.zig" lang="zig" source={testStep} />
+  <Code label="Shell" lang="shell" source={testCommand} />
+  <p>To test over HTTP instead, run the app and send requests with <code>curl</code>, as in the <a href="../">quick start</a>. A test on <code>gql.execute</code> covers the schema and the resolvers, and runs in milliseconds.</p>
+</Doc>

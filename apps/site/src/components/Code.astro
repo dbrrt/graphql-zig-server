@@ -1,0 +1,15 @@
+---
+import { highlight, type Lang } from "../lib/highlight";
+import CodeBlock from "./CodeBlock.astro";
+
+interface Props {
+  /** A file name, or what the block holds: Query, Variables, Response. */
+  label: string;
+  lang: Lang;
+  source: string;
+}
+
+const { label, lang, source } = Astro.props;
+---
+
+<CodeBlock label={label} copy={source} code={highlight(source, lang)} />

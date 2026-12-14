@@ -1,34 +1,63 @@
 ---
-import DocsNav from "../components/DocsNav.astro";
-import Base from "../layouts/Base.astro";
+import DocTable from "../components/DocTable.astro";
+import Doc from "../layouts/Doc.astro";
+
+const sections = [
+  { id: "server", label: "Server" },
+  { id: "schema", label: "Schema types" },
+  { id: "ctx", label: "Ctx" },
+  { id: "values", label: "Value and Input" },
+  { id: "execute", label: "execute" },
+  { id: "http", label: "HTTP contract" },
+  { id: "limits", label: "Not supported" },
+];
 ---
 
-<Base
-  title="Reference — graphql-zig-server"
-  description="listen, query, operationName, variables, and the fields on Query, Mutation, and Subscription."
-  mainClass="wrap guide"
->
-  <DocsNav page="reference" />
+<Doc path="reference/" sections={sections}>
+  <h2 id="server">Server</h2>
+  <DocTable head={["Function", "Meaning"]}>
+    <tr><td><code>http.serve(&amp;schema, address, port)</code></td><td>Serves your schema on GET and POST /graphql until the process stops. The schema must be a comptime-known constant.</td></tr>
+    <tr><td><code>http.listen(address, port)</code></td><td>Serves the bundled demo schema.</td></tr>
+  </DocTable>
 
-  <article class="prose">
-    <h1 class="sr-only">Reference</h1>
+  <h2 id="schema">Schema types</h2>
+  <DocTable head={["Type", "Fields"]}>
+    <tr><td><code>gql.Schema</code></td><td><code>.query</code> (required), <code>.mutation</code>, <code>.subscription</code> (type names, empty when absent), <code>.types</code></td></tr>
+    <tr><td><code>gql.TypeDef</code></td><td><code>.name</code>, <code>.fields</code></td></tr>
+    <tr><td><code>gql.FieldDef</code></td><td><code>.name</code>, <code>.kind</code> (<code>.scalar</code>, <code>.object</code>, <code>.list_object</code>), <code>.of</code>, <code>.resolve</code></td></tr>
+  </DocTable>
 
-    <h2 id="server">Server</h2>
-    <p><code>http.listen(address, port)</code> serves GET and POST /graphql with the included schema.</p>
+  <h2 id="ctx">Ctx</h2>
+  <DocTable head={["Member", "Meaning"]}>
+    <tr><td><code>ctx.arena</code></td><td>Allocator that lasts for the request. Never free from it.</td></tr>
+    <tr><td><code>ctx.parent</code></td><td>The parent object's <code>gql.Value</code>.</td></tr>
+    <tr><td><code>ctx.arg(name)</code></td><td>The argument as <code>?gql.Input</code>, variables already replaced.</td></tr>
+    <tr><td><code>ctx.request(msg)</code></td><td>Returns an error that answers 400.</td></tr>
+    <tr><td><code>ctx.fail(msg)</code></td><td>Returns an error that answers 200 with <code>data: null</code>.</td></tr>
+  </DocTable>
 
-    <h2 id="request">Request</h2>
-    <p>POST /graphql takes application/json with <code>query</code>, and optional <code>operationName</code> and <code>variables</code>. GET /graphql?query= takes the same fields in the query string.</p>
+  <h2 id="values">Value and Input</h2>
+  <DocTable head={["Type", "Tags"]}>
+    <tr><td><code>gql.Value</code> (returned)</td><td><code>.null</code>, <code>.bool</code>, <code>.int</code> (i64), <code>.float</code> (f64), <code>.string</code>, <code>.list</code>, <code>.object</code> (<code>[]gql.Field</code>)</td></tr>
+    <tr><td><code>gql.Input</code> (received)</td><td><code>.null</code>, <code>.bool</code>, <code>.int</code>, <code>.float</code>, <code>.string</code>, <code>.enum_name</code>, <code>.list</code>, <code>.object</code> (<code>[]gql.Arg</code>)</td></tr>
+  </DocTable>
 
-    <h2 id="response">Response</h2>
-    <p>The response media type is <code>application/graphql-response+json</code>. A long string or a long list comes back in one response.</p>
+  <h2 id="execute">execute</h2>
+  <p><code>gql.execute(arena, &amp;schema, source, operation_name, variables)</code> returns <code>.data</code>, <code>.request_error</code>, <code>.exec_error</code>, or <code>.oom</code>.</p>
 
-    <h2 id="query">Query</h2>
-    <p>Ask for <code>hello</code>, <code>book</code> by id, or <code>books</code>.</p>
+  <h2 id="http">HTTP contract</h2>
+  <p>POST /graphql takes <code>application/json</code> with <code>query</code>, and optional <code>operationName</code> and <code>variables</code>. GET takes the same fields in the query string. The response type is <code>application/graphql-response+json</code>. Request errors answer 400, execution errors 200, out of memory 500. A long response is sent whole.</p>
 
-    <h2 id="mutation">Mutation</h2>
-    <p><code>addBook</code> takes a title and an author. The book is stored and returned.</p>
-
-    <h2 id="subscription">Subscription</h2>
-    <p><code>book</code> returns that book once. The request selects one root field.</p>
-  </article>
-</Base>
+  <h2 id="limits">Not supported</h2>
+  <ul>
+    <li>Fragments, directives, and introspection (<code>__schema</code>, <code>__type</code>). <code>__typename</code> works.</li>
+    <li>More than one operation per document, and block strings.</li>
+    <li><code>\uXXXX</code> escapes above 0x7f in a query. Raw UTF-8 works.</li>
+    <li>Argument declarations, non-null, interfaces, unions, and input types. Resolvers check their own arguments, and unknown arguments are ignored.</li>
+    <li>Variable type enforcement and defaults.</li>
+    <li>Streaming subscriptions: a subscription is answered once.</li>
+    <li>Mutations are not blocked on GET. Send them with POST.</li>
+    <li>A <code>Float</code> must be finite and print in under 128 bytes, or the response is invalid or fails with 500.</li>
+    <li>Error objects carry only <code>message</code>.</li>
+  </ul>
+</Doc>

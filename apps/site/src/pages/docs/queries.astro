@@ -1,0 +1,60 @@
+---
+import Code from "../../components/Code.astro";
+import Exchange from "../../components/Exchange.astro";
+import Doc from "../../layouts/Doc.astro";
+import {
+  aliasExchange,
+  bookExchange,
+  bookField,
+  bookResolver,
+  booksExchange,
+  booksField,
+  booksResolver,
+  helloExchange,
+  helloField,
+  helloResolver,
+} from "../../lib/samples";
+import { url } from "../../lib/url";
+
+const sections = [
+  { id: "field", label: "Add a field" },
+  { id: "object", label: "Return an object" },
+  { id: "list", label: "Return a list" },
+  { id: "clients", label: "What a client can send" },
+];
+---
+
+<Doc path="docs/queries/" sections={sections}>
+  <h2 id="field">Add a field</h2>
+  <p>A query field is two things: an entry in the <code>Query</code> type, and the resolver it points to.</p>
+  <Code label="src/schema.zig" lang="zig" source={helloField} />
+  <Code label="src/schema.zig" lang="zig" source={helloResolver} />
+  <p>A resolver takes a <code>*gql.Ctx</code> and returns a <code>gql.Value</code> or an error. <code>hello</code> needs nothing from the context and returns a string. The field leaves <code>.kind</code> out because <code>.scalar</code> is the default.</p>
+  <Exchange of={helloExchange} />
+
+  <h2 id="object">Return an object</h2>
+  <p><code>book</code> returns a <code>Book</code>, so the field says so:</p>
+  <Code label="src/schema.zig" lang="zig" source={bookField} />
+  <Code label="src/schema.zig" lang="zig" source={bookResolver} />
+  <p>Three helpers do the work. <code>idArg</code> reads the argument, as <a href={url("docs/arguments/")}>Arguments</a> shows. <code>allBooks</code> is the app's own data, from <a href={url("docs/mutations/#state")}>Mutations</a>. <code>bookValue</code> turns one of the app's books into a <code>gql.Value</code>, as in <a href={url("docs/objects/#value")}>Objects</a>. A book that is not there is <code>.null</code>, not an error.</p>
+  <Exchange of={bookExchange} />
+  <p>The response holds the fields the query selected, in the order it selected them.</p>
+
+  <h2 id="list">Return a list</h2>
+  <Code label="src/schema.zig" lang="zig" source={booksField} />
+  <Code label="src/schema.zig" lang="zig" source={booksResolver} />
+  <p>A list is a slice of values. <code>ctx.arena</code> is an allocator that lasts for one request: take what the response needs from it, and do not free it.</p>
+  <Exchange of={booksExchange} />
+
+  <h2 id="clients">What a client can send</h2>
+  <p>These work on any schema, with nothing to add:</p>
+  <ul>
+    <li>An alias, to select a field twice or to rename it in the response.</li>
+    <li><code>__typename</code>, on any type.</li>
+    <li>An operation name, such as <code>query Shelf</code>.</li>
+    <li>Variables, covered in <a href={url("docs/arguments/#variables")}>Arguments</a>.</li>
+    <li>Comments, from <code>#</code> to the end of the line.</li>
+  </ul>
+  <Exchange of={aliasExchange} />
+  <p>Fragments, directives, and introspection are not supported. The <a href={url("reference/#limits")}>reference</a> has the full list.</p>
+</Doc>

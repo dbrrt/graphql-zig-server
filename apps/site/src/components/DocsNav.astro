@@ -1,136 +1,68 @@
 ---
+import { groups, pageAt, type DocSection } from "../lib/docs";
 import { url } from "../lib/url";
 
-interface Child {
-  id: string;
-  label: string;
-}
-
-interface Item {
-  id: string;
-  label: string;
-  page: "guide" | "reference";
-  icon?: string[];
-  children?: Child[];
-}
-
 interface Props {
-  page: "guide" | "reference";
+  /** Path of the page being shown, as in `lib/docs.ts`. */
+  current: string;
+  /** The page's own headings, listed under it. */
+  sections: DocSection[];
 }
 
-const { page } = Astro.props;
-
-const guide: Item[] = [
-  {
-    id: "install",
-    label: "Installation",
-    page: "guide",
-    icon: ["M12 3v12", "m7 10 5 5 5-5", "M5 21h14"],
-  },
-  {
-    id: "schema",
-    label: "Schema",
-    page: "guide",
-    icon: ["M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5"],
-  },
-  {
-    id: "server",
-    label: "Server",
-    page: "guide",
-    icon: ["M4 5h16v14H4z", "M8 9h8", "M8 13h5"],
-  },
-  {
-    id: "queries",
-    label: "Queries",
-    page: "guide",
-    icon: ["M8 8h3M8 12h8M8 16h5", "M4 4h16v16H4z"],
-  },
-  {
-    id: "responses",
-    label: "Responses",
-    page: "guide",
-    icon: ["M4 7h16v10H4z", "M8 12h8"],
-  },
-  {
-    id: "run",
-    label: "Checkout",
-    page: "guide",
-    icon: ["M4 6h16", "M4 12h16", "M4 18h10"],
-  },
-];
-
-const reference: Item[] = [
-  { id: "server", label: "Server", page: "reference" },
-  { id: "request", label: "Request", page: "reference" },
-  { id: "response", label: "Response", page: "reference" },
-  { id: "query", label: "Query", page: "reference" },
-  { id: "mutation", label: "Mutation", page: "reference" },
-  { id: "subscription", label: "Subscription", page: "reference" },
-];
-
-const hrefFor = (itemPage: "guide" | "reference", id: string) =>
-  page === itemPage ? `#${id}` : url(`${itemPage === "guide" ? "docs" : itemPage}/#${id}`);
-
-const initial = page === "guide" ? "Installation" : "Server";
+const { current, sections } = Astro.props;
+const page = pageAt(current);
 ---
 
 <nav class="rail" aria-label="Docs">
   <button class="rail-toggle" type="button" aria-expanded="false" data-rail-toggle>
     <span class="rail-kicker">Docs</span>
-    <span class="rail-current" data-rail-current>{initial}</span>
+    <span class="rail-current" data-rail-current data-page={page.title}>{page.title}</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
   </button>
   <div class="rail-list">
-    <p class="rail-label" data-current={page === "guide" ? "true" : undefined}>Guide</p>
     {
-      guide.map(({ id, label, icon, children }) => (
-        <div class="rail-group" data-section={id}>
-          <a class="rail-top" href={hrefFor("guide", id)} data-label={label}>
-            {icon && (
-              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                {icon.map((d) => <path d={d} />)}
-              </svg>
-            )}
-            {label}
-          </a>
-          {children && (
-            <div class="rail-sub">
-              {children.map((child) => (
-                <a href={hrefFor("guide", child.id)} data-label={child.label}>{child.label}</a>
-              ))}
-            </div>
-          )}
-        </div>
-      ))
-    }
-    <p class="rail-label" data-current={page === "reference" ? "true" : undefined}>Reference</p>
-    {
-      reference.map(({ id, label }) => (
-        <div class="rail-group" data-section={id}>
-          <a class="rail-top" href={hrefFor("reference", id)} data-label={label}>{label}</a>
-        </div>
+      groups.map((group) => (
+        <>
+          <p class="rail-label" data-current={group.pages.some((item) => item.path === current) ? "true" : undefined}>{group.label}</p>
+          {group.pages.map((item) => {
+            const here = item.path === current;
+            return (
+              <div class:list={["rail-group", { open: here }]}>
+                <a class="rail-top" href={url(item.path)} aria-current={here ? "page" : undefined}>
+                  {item.icon && (
+                    <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      {item.icon.map((d) => <path d={d} />)}
+                    </svg>
+                  )}
+                  {item.title}
+                </a>
+                {here && sections.length > 0 && (
+                  <div class="rail-sub">
+                    {sections.map((section) => (
+                      <a href={`#${section.id}`} data-label={section.label}>{section.label}</a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </>
       ))
     }
   </div>
 </nav>
 
 <script>
-  const links = [...document.querySelectorAll<HTMLAnchorElement>(".rail a")];
-  const pageLinks = links.filter((a) => (a.getAttribute("href") ?? "").startsWith("#"));
-  const byId = new Map(pageLinks.map((a) => [a.getAttribute("href")!.slice(1), a]));
+  const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>(".rail-sub a")];
+  const byId = new Map(sectionLinks.map((a) => [(a.getAttribute("href") ?? "").slice(1), a]));
   const targets = [...byId.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
-  const setActive = (id: string) => {
-    links.forEach((a) => a.removeAttribute("aria-current"));
-    const link = byId.get(id);
-    if (!link) return;
-    link.setAttribute("aria-current", "true");
-    const group = link.closest(".rail-group");
-    const topLink = group?.querySelector(".rail-top");
-    const top = topLink?.getAttribute("data-label") ?? "";
-    const name = link.getAttribute("data-label") ?? "";
-    const label = document.querySelector("[data-rail-current]");
-    if (label) label.textContent = link.classList.contains("rail-top") ? top : `${top} · ${name}`;
-    document.querySelectorAll(".rail-group").forEach((g) => g.classList.toggle("open", g === group));
+  const label = document.querySelector<HTMLElement>("[data-rail-current]");
+  const pageTitle = label?.dataset.page ?? "";
+  const setActive = (id: string | null) => {
+    sectionLinks.forEach((a) => a.removeAttribute("aria-current"));
+    const link = id ? byId.get(id) : undefined;
+    link?.setAttribute("aria-current", "true");
+    if (label) label.textContent = link ? `${pageTitle} · ${link.dataset.label ?? ""}` : pageTitle;
   };
   const activationLine = () => {
     const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
@@ -140,13 +72,12 @@ const initial = page === "guide" ? "Installation" : "Server";
   const update = () => {
     const line = activationLine();
     const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-    let current = atBottom ? targets[targets.length - 1] : targets[0];
-    if (!atBottom) {
-      for (const el of targets) {
-        if (el.getBoundingClientRect().top <= line) current = el;
-      }
+    let current: HTMLElement | undefined;
+    for (const el of targets) {
+      if (el.getBoundingClientRect().top <= line) current = el;
     }
-    if (current) setActive(current.id);
+    if (atBottom && window.scrollY > 0) current = targets[targets.length - 1];
+    setActive(current?.id ?? null);
   };
   const rail = document.querySelector<HTMLElement>(".rail");
   const toggle = document.querySelector<HTMLButtonElement>("[data-rail-toggle]");
@@ -155,7 +86,7 @@ const initial = page === "guide" ? "Installation" : "Server";
     toggle?.setAttribute("aria-expanded", String(open));
   };
   toggle?.addEventListener("click", () => setRail(!rail?.hasAttribute("data-open")));
-  links.forEach((a) =>
+  document.querySelectorAll<HTMLAnchorElement>(".rail a").forEach((a) =>
     a.addEventListener("click", () => {
       setRail(false);
       const href = a.getAttribute("href") ?? "";

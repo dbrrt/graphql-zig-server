@@ -1,0 +1,53 @@
+---
+import Code from "../../components/Code.astro";
+import DocTable from "../../components/DocTable.astro";
+import Doc from "../../layouts/Doc.astro";
+import { schemaRoot, schemaTypes, sdl } from "../../lib/samples";
+import { url } from "../../lib/url";
+
+const sections = [
+  { id: "types", label: "Types and fields" },
+  { id: "kinds", label: "Field kinds" },
+  { id: "roots", label: "Root types" },
+  { id: "checks", label: "What the server checks" },
+];
+---
+
+<Doc path="docs/schema/" sections={sections}>
+  <h2 id="types">Types and fields</h2>
+  <p>The guide builds one app, a small library catalog. In the GraphQL schema language it reads:</p>
+  <Code label="Schema" lang="graphql" source={sdl} />
+  <p>In Zig, each type is a <code>gql.TypeDef</code>: a name and a list of fields. Each field is a <code>gql.FieldDef</code>.</p>
+  <Code label="src/schema.zig" lang="zig" source={schemaTypes} />
+  <p>A field has up to four parts:</p>
+  <DocTable head={["Part", "Meaning"]}>
+    <tr><td><code>.name</code></td><td>The name a query selects.</td></tr>
+    <tr><td><code>.kind</code></td><td>What the field returns: <code>.scalar</code>, <code>.object</code>, or <code>.list_object</code>. The default is <code>.scalar</code>.</td></tr>
+    <tr><td><code>.of</code></td><td>The object type's name, for <code>.object</code> and <code>.list_object</code>.</td></tr>
+    <tr><td><code>.resolve</code></td><td>The function that produces the value. Without one, the value is read from the parent object.</td></tr>
+  </DocTable>
+
+  <h2 id="kinds">Field kinds</h2>
+  <DocTable head={["Kind", "In GraphQL", "The value is"]}>
+    <tr><td><code>.scalar</code></td><td><code>String</code>, <code>Int</code>, <code>Float</code>, <code>Boolean</code>, <code>ID</code>, a custom scalar, or a list of those</td><td>Any value. It is written as it is.</td></tr>
+    <tr><td><code>.object</code></td><td><code>Book</code></td><td>An <code>.object</code>, or <code>.null</code>.</td></tr>
+    <tr><td><code>.list_object</code></td><td><code>[Book]</code></td><td>A <code>.list</code> whose items are <code>.object</code> or <code>.null</code>, or <code>.null</code>.</td></tr>
+  </DocTable>
+  <p>That is all a field declares. The schema does not name a field's scalar, list its arguments, or mark anything non-null. A resolver reads and checks its own <a href={url("docs/arguments/")}>arguments</a>, and a <a href={url("docs/scalars/")}>scalar</a> is whatever value the resolver returns.</p>
+
+  <h2 id="roots">Root types</h2>
+  <Code label="src/schema.zig" lang="zig" source={schemaRoot} />
+  <p><code>.query</code>, <code>.mutation</code>, and <code>.subscription</code> name the type where each kind of operation starts. Only <code>.query</code> is required. Without <code>.mutation</code>, a mutation is answered with <code>The schema has no mutation type.</code></p>
+  <p><code>.types</code> holds every type, including each one a field names in <code>.of</code>.</p>
+  <p>The schema is a constant. Nothing is built or allocated at startup: <code>serve</code> takes its address at compile time.</p>
+
+  <h2 id="checks">What the server checks</h2>
+  <p>Before any resolver runs, the server checks the operation against the schema:</p>
+  <ul>
+    <li>Each selected field exists on its type.</li>
+    <li>An object field has a selection of subfields, and a scalar field has none.</li>
+    <li>No two fields in a selection share a response name.</li>
+    <li>A subscription selects one root field.</li>
+  </ul>
+  <p>An operation that fails a check is answered with a 400, and no resolver runs. <a href={url("docs/errors/#server")}>Errors</a> lists the messages.</p>
+</Doc>

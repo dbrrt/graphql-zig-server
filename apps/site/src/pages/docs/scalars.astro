@@ -1,0 +1,47 @@
+---
+import Code from "../../components/Code.astro";
+import DocTable from "../../components/DocTable.astro";
+import Exchange from "../../components/Exchange.astro";
+import Doc from "../../layouts/Doc.astro";
+import { badDateExchange, dateExchange, dateScalar, orderArg, tagsExchange, tagsLines } from "../../lib/samples";
+
+const sections = [
+  { id: "built-in", label: "Built-in scalars" },
+  { id: "lists", label: "Lists of scalars" },
+  { id: "custom", label: "A custom scalar" },
+  { id: "enums", label: "Enums" },
+];
+---
+
+<Doc path="docs/scalars/" sections={sections}>
+  <h2 id="built-in">Built-in scalars</h2>
+  <p>A scalar field is the default kind, so it needs only a name. What matters is the <code>gql.Value</code> its resolver, or its parent object, returns.</p>
+  <DocTable head={["GraphQL type", "Return", "Written as"]}>
+    <tr><td><code>String</code></td><td><code>.&#123; .string = "Kindred" &#125;</code></td><td><code>"Kindred"</code>, escaped</td></tr>
+    <tr><td><code>Int</code></td><td><code>.&#123; .int = 42 &#125;</code></td><td><code>42</code></td></tr>
+    <tr><td><code>Float</code></td><td><code>.&#123; .float = 4.5 &#125;</code></td><td><code>4.5</code></td></tr>
+    <tr><td><code>Boolean</code></td><td><code>.&#123; .bool = true &#125;</code></td><td><code>true</code></td></tr>
+    <tr><td><code>ID</code></td><td><code>.&#123; .string = "2" &#125;</code></td><td><code>"2"</code></td></tr>
+    <tr><td>any of them, absent</td><td><code>.null</code></td><td><code>null</code></td></tr>
+  </DocTable>
+  <p>The server writes what it is given. It does not check a value against a declared type, because a field declares none. An <code>Int</code> is an <code>i64</code>, not limited to 32 bits. Return finite floats: NaN and infinity are not valid JSON.</p>
+
+  <h2 id="lists">Lists of scalars</h2>
+  <p>A scalar field can return a <code>.list</code>. <code>Book.tags</code> is <code>[String]</code>, and its field is the same one-line entry as any scalar.</p>
+  <Code label="src/schema.zig" lang="zig" source={tagsLines} />
+  <Exchange of={tagsExchange} />
+  <p>A list of objects is a different kind, <code>.list_object</code>. <a href="../queries/#list">Queries</a> shows it.</p>
+
+  <h2 id="custom">A custom scalar</h2>
+  <p>A custom scalar, such as <code>Date</code>, is not declared in the schema. It is two functions you write once: one turns your type into a <code>gql.Value</code> for a response, and one turns a <code>gql.Input</code> into your type for an argument. Both use a string on the wire.</p>
+  <Code label="src/schema.zig" lang="zig" source={dateScalar} />
+  <p>Output first. <code>Book.acquired</code> needs no resolver. The book's value holds <code>dateValue(ctx, item.acquired)</code>, and a query reads it like any string.</p>
+  <Exchange of={dateExchange} />
+  <p>Input next. <code>dateArg</code> reads the argument, then parses it, and rejects text that is not a date. <code>addBook</code> calls it for <code>acquired</code>.</p>
+  <Exchange of={badDateExchange} />
+  <p>The same two functions work for any scalar: a timestamp, a decimal, a URL, a UUID. Parse into your own type on the way in, and format on the way out.</p>
+
+  <h2 id="enums">Enums</h2>
+  <p>An enum is a string on the way out. On the way in, a literal such as <code>orderBy: TITLE</code> arrives as <code>.enum_name</code>, and the same value sent as a variable arrives as <code>.string</code>. Accept both and map to a Zig enum:</p>
+  <Code label="Zig" lang="zig" source={orderArg} />
+</Doc>

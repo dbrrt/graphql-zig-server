@@ -1,0 +1,47 @@
+---
+import DocsNav from "../components/DocsNav.astro";
+import { groupOf, neighbours, pageAt, type DocSection } from "../lib/docs";
+import { url } from "../lib/url";
+import Base from "./Base.astro";
+
+interface Props {
+  /** Path of this page, as in `lib/docs.ts`. */
+  path: string;
+  /** The page's `h2` ids and labels, in order. */
+  sections: DocSection[];
+}
+
+const { path, sections } = Astro.props;
+const page = pageAt(path);
+const group = groupOf(path);
+const { prev, next } = neighbours(path);
+---
+
+<Base title={`${page.title} — graphql-zig-server`} description={page.summary} mainClass="wrap guide">
+  <DocsNav current={path} sections={sections} />
+
+  <article class="prose">
+    <p class="crumb">{group.label}</p>
+    <h1>{page.title}</h1>
+    <p class="lead">{page.summary}</p>
+    <slot />
+    <nav class="pager" aria-label="Previous and next page">
+      {
+        prev && (
+          <a class="pager-prev" href={url(prev.path)}>
+            <span>Previous</span>
+            <strong>{prev.title}</strong>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a class="pager-next" href={url(next.path)}>
+            <span>Next</span>
+            <strong>{next.title}</strong>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>

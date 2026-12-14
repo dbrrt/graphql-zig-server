@@ -247,8 +247,123 @@ function highlightProto(source: string): string {
   return out;
 }
 
-export function highlight(source: string, lang: "zig" | "shell" | "proto"): string {
+const graphqlKeywords = new Set([
+  "query",
+  "mutation",
+  "subscription",
+  "type",
+  "scalar",
+  "enum",
+  "input",
+  "true",
+  "false",
+  "null",
+]);
+
+function highlightGraphql(source: string): string {
+  let out = "";
+  let i = 0;
+  while (i < source.length) {
+    const char = source[i];
+    if (/\s/.test(char)) {
+      const end = readWhile(source, i, (c) => /\s/.test(c));
+      out += source.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (char === "#") {
+      const end = source.indexOf("\n", i);
+      const stop = end === -1 ? source.length : end;
+      out += span("cm", source.slice(i, stop));
+      i = stop;
+      continue;
+    }
+    if (char === '"') {
+      let end = i + 1;
+      while (end < source.length && source[end] !== '"') {
+        end += source[end] === "\\" ? 2 : 1;
+      }
+      if (end < source.length) end += 1;
+      out += span("st", source.slice(i, end));
+      i = end;
+      continue;
+    }
+    if (char === "$") {
+      const end = readWhile(source, i + 1, isIdent);
+      out += span("bi", source.slice(i, end));
+      i = end;
+      continue;
+    }
+    if (/[0-9]/.test(char) || (char === "-" && /[0-9]/.test(source[i + 1] ?? ""))) {
+      const end = readWhile(source, i + 1, (c) => /[0-9.eE+-]/.test(c));
+      out += span("nu", source.slice(i, end));
+      i = end;
+      continue;
+    }
+    if (/[A-Za-z_]/.test(char)) {
+      const end = readWhile(source, i, isIdent);
+      const word = source.slice(i, end);
+      const next = source[end];
+      if (next === ":") out += span("fd", word);
+      else if (graphqlKeywords.has(word)) out += span("kw", word);
+      else if (next === "(") out += span("fn", word);
+      else if (/[A-Z]/.test(word[0])) out += span("ty", word);
+      else out += esc(word);
+      i = end;
+      continue;
+    }
+    out += span("op", char);
+    i += 1;
+  }
+  return out;
+}
+
+function highlightJson(source: string): string {
+  let out = "";
+  let i = 0;
+  while (i < source.length) {
+    const char = source[i];
+    if (/\s/.test(char)) {
+      const end = readWhile(source, i, (c) => /\s/.test(c));
+      out += source.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (char === '"') {
+      let end = i + 1;
+      while (end < source.length && source[end] !== '"') {
+        end += source[end] === "\\" ? 2 : 1;
+      }
+      if (end < source.length) end += 1;
+      const after = readWhile(source, end, (c) => /\s/.test(c));
+      out += span(source[after] === ":" ? "fd" : "st", source.slice(i, end));
+      i = end;
+      continue;
+    }
+    if (/[0-9-]/.test(char)) {
+      const end = readWhile(source, i + 1, (c) => /[0-9.eE+-]/.test(c));
+      out += span("nu", source.slice(i, end));
+      i = end;
+      continue;
+    }
+    if (/[a-z]/.test(char)) {
+      const end = readWhile(source, i, (c) => /[a-z]/.test(c));
+      out += span("kw", source.slice(i, end));
+      i = end;
+      continue;
+    }
+    out += span("op", char);
+    i += 1;
+  }
+  return out;
+}
+
+export type Lang = "zig" | "shell" | "proto" | "graphql" | "json";
+
+export function highlight(source: string, lang: Lang): string {
   if (lang === "shell") return highlightShell(source);
   if (lang === "proto") return highlightProto(source);
+  if (lang === "graphql") return highlightGraphql(source);
+  if (lang === "json") return highlightJson(source);
   return highlightZig(source);
 }

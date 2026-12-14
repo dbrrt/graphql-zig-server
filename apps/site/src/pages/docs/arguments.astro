@@ -1,0 +1,82 @@
+---
+import Code from "../../components/Code.astro";
+import DocTable from "../../components/DocTable.astro";
+import Exchange from "../../components/Exchange.astro";
+import Doc from "../../layouts/Doc.astro";
+import {
+  argErrors,
+  filterExchange,
+  idArg,
+  inputField,
+  missingArgExchange,
+  optionalLines,
+  requiredLine,
+  textArgs,
+  variablesExchange,
+} from "../../lib/samples";
+
+const sections = [
+  { id: "read", label: "Read an argument" },
+  { id: "values", label: "Input values" },
+  { id: "required", label: "Required and optional" },
+  { id: "variables", label: "Variables" },
+  { id: "objects", label: "Lists and input objects" },
+];
+
+const rows = [
+  ['"Kindred"', ".string", "[]const u8"],
+  ["42", ".int", "i64"],
+  ["1.5", ".float", "f64"],
+  ["true", ".bool", "bool"],
+  ["null", ".null", ""],
+  ["TITLE", ".enum_name", "[]const u8"],
+  ["[1, 2]", ".list", "[]gql.Input"],
+  ['{title: "Dawn"}', ".object", "[]gql.Arg"],
+];
+---
+
+<Doc path="docs/arguments/" sections={sections}>
+  <h2 id="read">Read an argument</h2>
+  <p><code>ctx.arg(name)</code> returns the argument as a <code>gql.Input</code>, or <code>null</code> when the query did not pass it. The resolver switches on the tag to take the value it wants.</p>
+  <Code label="src/schema.zig" lang="zig" source={idArg} />
+  <p>A client may write an <code>ID</code> as <code>"2"</code> or as <code>2</code>, so <code>idArg</code> takes both. Anything else is rejected with <code>badArg</code>, shown below.</p>
+
+  <h2 id="values">Input values</h2>
+  <DocTable head={["Written in the query", "Tag", "Holds"]}>
+    {rows.map(([literal, tag, holds]) => (
+      <tr>
+        <td><code>{literal}</code></td>
+        <td><code>{tag}</code></td>
+        <td>{holds && <code>{holds}</code>}</td>
+      </tr>
+    ))}
+  </DocTable>
+  <p>The schema declares no argument types, so the server does not check an argument: the resolver does. An argument the resolver never reads is ignored.</p>
+
+  <h2 id="required">Required and optional</h2>
+  <p>One helper per type keeps resolvers short. Each returns <code>null</code> for an argument that is absent or <code>null</code>, and rejects one of the wrong type.</p>
+  <Code label="src/schema.zig" lang="zig" source={textArgs} />
+  <p>The resolver decides what a missing argument means. <code>book</code> requires its <code>id</code>:</p>
+  <Code label="src/schema.zig" lang="zig" source={requiredLine} />
+  <p><code>books</code> filters by <code>author</code> only when one is given, and falls back to a default for <code>first</code>:</p>
+  <Code label="src/schema.zig" lang="zig" source={optionalLines} />
+  <Exchange of={filterExchange} />
+  <p><code>missing</code> and <code>badArg</code> build the message and reject the request:</p>
+  <Code label="src/schema.zig" lang="zig" source={argErrors} />
+  <Exchange of={missingArgExchange} />
+
+  <h2 id="variables">Variables</h2>
+  <p>A client sends variables as a JSON object beside the query. Each <code>$name</code> is replaced by its value before the resolver runs, so <code>ctx.arg</code> returns the value itself.</p>
+  <Exchange of={variablesExchange} />
+  <p>Three things differ from a literal:</p>
+  <ul>
+    <li>A JSON string arrives as <code>.string</code>. An enum value sent as a variable is therefore a <code>.string</code>, not an <code>.enum_name</code>.</li>
+    <li>The declared type, <code>ID!</code> above, is parsed and not enforced. The resolver checks the value, as it does for a literal.</li>
+    <li>A default, as in <code>$first: Int = 10</code>, is not applied. Send every variable the operation uses, or the request is rejected.</li>
+  </ul>
+
+  <h2 id="objects">Lists and input objects</h2>
+  <p>A list argument is a <code>.list</code>, a slice of <code>gql.Input</code>. An input object is an <code>.object</code>, a slice of name and value pairs. Variables inside either one are already replaced.</p>
+  <Code label="src/schema.zig" lang="zig" source={inputField} />
+  <p>For <code>{'addBook(input: {title: "Dawn"})'}</code>, the title is <code>inputField(input, "title")</code>.</p>
+</Doc>

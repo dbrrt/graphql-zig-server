@@ -1,0 +1,18 @@
+---
+interface Props {
+  head: string[];
+}
+
+const { head } = Astro.props;
+---
+
+<div class="pane-rim">
+  <div class="table-x">
+    <table>
+      <thead>
+        <tr>{head.map((cell) => <th>{cell}</th>)}</tr>
+      </thead>
+      <tbody><slot /></tbody>
+    </table>
+  </div>
+</div>
