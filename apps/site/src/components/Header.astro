@@ -9,7 +9,11 @@ const repoUrl = "https://github.com/dbrrt/graphql-zig-server";
 
 <header class="top">
   <div class="wrap top-inner">
-    <a class="mark" href={url()} aria-current={home ? "page" : undefined}>graphql-zig-server</a>
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="https://dbrrt.github.io/">dbrrt</a>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <a class="mark" href={url()} aria-current={home ? "page" : undefined}>graphql-zig-server</a>
+    </nav>
     <div class="top-right">
       <nav class="nav" id="site-nav" aria-label="Primary">
         <a href={url("docs/")} aria-current={docs ? "page" : undefined}>Docs</a>
