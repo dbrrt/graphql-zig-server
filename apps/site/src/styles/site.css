@@ -185,7 +185,7 @@ a:hover { color: var(--hover-ink); }
 }
 .mark:hover { color: var(--ink); }
 
-.crumb {
+.top-crumb {
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -196,14 +196,14 @@ a:hover { color: var(--hover-ink); }
   letter-spacing: -0.03em;
 }
 
-.crumb > a:not(.mark) {
+.top-crumb > a:not(.mark) {
   color: var(--muted);
   text-decoration: none;
 }
 
-.crumb > a:not(.mark):hover { color: var(--ink); }
+.top-crumb > a:not(.mark):hover { color: var(--ink); }
 
-.crumb-sep { color: var(--muted); font-weight: 500; }
+.top-crumb-sep { color: var(--muted); font-weight: 500; }
 .brand-mark { display: block; height: 1.3rem; width: auto; aspect-ratio: 1850 / 714; }
 .nav {
   display: flex;
